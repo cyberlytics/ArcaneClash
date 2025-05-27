@@ -30,7 +30,8 @@ class UserCreate(BaseModel):
 
 @app.post("/register")
 def create_user(user: UserCreate, users_collection = Depends(get_users_collection)):
-
+    # Using a Pydantic Model ensures we only process input where no field is missing
+    
     if not valid_username(user.username):
         raise HTTPException(status_code=400, detail="User already registered")
     
