@@ -1,23 +1,24 @@
 from fastapi import FastAPI, HTTPException
-from motor.motor_asyncio import AsyncIOMotorClient
+from pymongo import MongoClient
 from dotenv import load_dotenv
 from pydantic import BaseModel
 import os
 
 load_dotenv()
 uri = os.getenv("MONGO_DB_URI")
-client = AsyncIOMotorClient(uri)
+client = MongoClient(uri)
 db = client.get_database("arcaneclash")
+
+# TODO Change to dependency
 users_collection = db.get_collection("users")
 
 app = FastAPI()
 
 # Test ping
 @app.get("/ping")
-async def ping():
+def ping():
     try:
-        await client.admin.command("ping")
-        print("Successful")
+        client.admin.command("ping")
         return {"message" : "Connection successful"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=e)
@@ -27,7 +28,7 @@ class UserCreate(BaseModel):
     password: str
 
 @app.post("/register")
-async def create_user(user: UserCreate):
+def create_user(user: UserCreate):
 
     if not valid_username(user.username):
         raise HTTPException(status_code=400, detail="User already registered")
@@ -38,9 +39,14 @@ async def create_user(user: UserCreate):
     user_dict = user.model_dump()
     user_dict["password"] = hash_password(user.password)
 
-    await users_collection.insert_one(user_dict)
+    try:
+        users_collection.insert_one(user_dict)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=e)
 
     return {"message" : "User was created successfully"}
+
+# TODO Implement
 
 def valid_username(username):
     return True
