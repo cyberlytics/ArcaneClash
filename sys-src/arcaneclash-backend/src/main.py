@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Depends, HTTPException
 from pymongo import MongoClient
 from dotenv import load_dotenv
 from pydantic import BaseModel
@@ -9,10 +9,11 @@ uri = os.getenv("MONGO_DB_URI")
 client = MongoClient(uri)
 db = client.get_database("arcaneclash")
 
-# TODO Change to dependency
-users_collection = db.get_collection("users")
-
 app = FastAPI()
+
+# Collection is used as a dependency to mock it in testing
+def get_users_collection():
+    return db["users"]
 
 # Test ping
 @app.get("/ping")
@@ -28,7 +29,7 @@ class UserCreate(BaseModel):
     password: str
 
 @app.post("/register")
-def create_user(user: UserCreate):
+def create_user(user: UserCreate, users_collection = Depends(get_users_collection)):
 
     if not valid_username(user.username):
         raise HTTPException(status_code=400, detail="User already registered")
