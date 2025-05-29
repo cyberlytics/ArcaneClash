@@ -94,9 +94,8 @@ def valid_password(password):
     special_chars = "!#$%&'()*+,-./:;<=>?@[\\]^_`{|}~\""
     
     for char in password:
-        if not special_character:
-            if char in special_chars:
-                special_character = True
+        if not special_character and char in special_chars:
+            special_character = True
         if char.isdigit():
             contains_digit = True
         if char.isupper():
@@ -109,7 +108,7 @@ def valid_password(password):
 
 def hash_password(password):
     # Source https://www.geeksforgeeks.org/hashing-passwords-in-python-with-bcrypt/
-    bytes = password.encode('utf-8')
+    password_bytes = password.encode('utf-8')
     salt = bcrypt.gensalt()
-    password = bcrypt.hashpw(bytes, salt)
-    return password
+    hashed_password = bcrypt.hashpw(password_bytes, salt)
+    return hashed_password
