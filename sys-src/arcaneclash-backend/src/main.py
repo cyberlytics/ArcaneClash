@@ -3,6 +3,7 @@ from pymongo import MongoClient
 from dotenv import load_dotenv
 from pydantic import BaseModel
 import os
+import bcrypt
 
 load_dotenv()
 uri = os.getenv("MONGO_DB_URI")
@@ -32,8 +33,19 @@ class UserCreate(BaseModel):
 def create_user(user: UserCreate, users_collection = Depends(get_users_collection)):
     # Using a Pydantic Model ensures we only process input where no field is missing
     
-    if not valid_username(user.username):
+    user.username = user.username.strip()
+    if not user.username:
+        raise HTTPException(status_code=400, detail="Username can not be empty")
+    
+    if not valid_username_length(user.username):
+        raise HTTPException(status_code=400, detail="Username doesn't meet length requirements")
+    
+    if not valid_username(user.username, users_collection):
         raise HTTPException(status_code=400, detail="User already registered")
+    
+    user.password = user.password.strip()
+    if not user.password:
+        raise HTTPException(status_code=400, detail="Password can not be empty")
     
     if not valid_password(user.password):
         raise HTTPException(status_code=400, detail="Password doesn't meet security requirements")
@@ -48,13 +60,56 @@ def create_user(user: UserCreate, users_collection = Depends(get_users_collectio
 
     return {"message" : "User was created successfully"}
 
-# TODO Implement
+def valid_username(username, users_collection):
+    same_username = users_collection.find_one({"username": username})
+    if same_username:
+        return False
+    return True
 
-def valid_username(username):
+def valid_username_length(username):
+    length = len(username)
+    min_length = 3
+    max_length = 30
+    
+    if length < min_length or length > max_length:
+        return False
     return True
 
 def valid_password(password):
+    min_length = 12
+    max_length = 30
+    length = len(password)
+    if length < min_length or length > max_length:
+        return False
+    
+    # password can not contain space
+    space = " "
+    if space in password:
+        return False
+    
+    # password contains at least 1 capital letter, 1 number, 1 special character
+    special_character = False
+    contains_digit = False
+    contains_capital_letter = False
+    special_chars = "!#$%&'()*+,-./:;<=>?@[\\]^_`{|}~\""
+    
+    for char in password:
+        if not special_character:
+            if char in special_chars:
+                special_character = True
+        if char.isdigit():
+            contains_digit = True
+        if char.isupper():
+            contains_capital_letter = True
+            
+    if not special_character or not contains_digit or not contains_capital_letter:
+        return False
+    
     return True
 
 def hash_password(password):
+    # Source https://www.geeksforgeeks.org/hashing-passwords-in-python-with-bcrypt/
+    bytes = password.encode('utf-8')
+    salt = bcrypt.gensalt()
+    password = bcrypt.hashpw(bytes, salt)
     return password

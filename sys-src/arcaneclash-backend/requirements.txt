@@ -6,3 +6,4 @@ mongomock
 pytest
 httpx
 pytest-cov
+bcrypt

@@ -43,4 +43,53 @@ def test_register_missing_field():
     # Code for Unprocessable Content = missing field
     assert res.status_code == 422
 
-# TODO Implement test for secure password, duplicate user name...
+def test_invalid_username_length():
+    # username too short
+    res1 = client.post("/register", json = {"username": "pc", "password": "SafePa55word_123"})
+    assert res1.status_code == 400
+    
+    # username too long 
+    res2 = client.post("/register", json = {"username": "Alexander ist der Schlauste auf der Welt", "password": "SafePa55word_123"})
+    assert res2.status_code == 400
+      
+def test_username_empty():
+    res1 = client.post("/register", json = {"username": "   ", "password": "SafePa55word_123"})
+    assert res1.status_code == 400
+    
+def test_duplicate_user_name():
+    reset_mock_users()
+    
+    res1 = client.post("/register", json={
+        "username": "DuplicateUser",
+        "password": "SafePa55word_123"
+    })
+    assert res1.status_code == 200
+    
+    res2 = client.post("/register", json={
+        "username": "DuplicateUser",
+        "password": "SafePa55word_123"
+    })
+    assert res2.status_code == 400
+
+def test_invalid_password():
+    # password contains space
+    res0 = client.post("/register", json = {"username": "Nutzer0", "password": "Passwort 12!"})
+    assert res0.status_code == 400
+    # password without a digit
+    res1 = client.post("/register", json = {"username": "Nutzer1", "password": "passwortOhneZahl"})
+    assert res1.status_code == 400
+    # password without a capital letter
+    res2 = client.post("/register", json = {"username": "Nutzer2", "password": "passwort987!"})
+    assert res2.status_code == 400
+    # password without a special character
+    res3 = client.post("/register", json = {"username": "Nutzer3", "password": "passwort987A"})
+    assert res3.status_code == 400
+    # password too short
+    res4 = client.post("/register", json = {"username": "Nutzer4", "password": "98765"})
+    assert res4.status_code == 400
+    # password too long 
+    res5 = client.post("/register", json = {"username": "Nutzer4", "password": "DiesesPa55wortIstZuLangErfülltAberAlleAnderenAnforderungen!"})
+    assert res5.status_code == 400
+    # password empty 
+    res6 = client.post("/register", json = {"username": "Nutzer4", "password": "     "})
+    assert res6.status_code == 400  
