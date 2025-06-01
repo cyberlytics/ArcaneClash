@@ -92,4 +92,35 @@ def test_invalid_password():
     assert res5.status_code == 400
     # password empty 
     res6 = client.post("/register", json = {"username": "Nutzer4", "password": "     "})
-    assert res6.status_code == 400  
+    assert res6.status_code == 400
+
+def test_username_not_available():
+    reset_mock_users()
+    
+    res0 = client.post("/register", json={
+        "username": "TestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res0.status_code == 200
+
+    # Already taken
+    res1 = client.get("/valid_username?username=TestUser")
+    assert res1.status_code == 200
+    assert res1.json() == {"valid": False, "reason": "taken"}
+
+    # Username too short
+    res1 = client.get("/valid_username?username=ok")
+    assert res1.status_code == 200
+    assert res1.json() == {"valid": False, "reason": "length"}
+
+def test_username_available():
+    reset_mock_users()
+    
+    res0 = client.post("/register", json={
+        "username": "TestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res0.status_code == 200
+
+    res1 = client.get("/valid_username?username=TestUser2")
+    assert res1.status_code == 200

@@ -1,3 +1,4 @@
+from datetime import datetime
 from fastapi import FastAPI, Depends, HTTPException
 from pymongo import MongoClient
 from dotenv import load_dotenv
@@ -40,7 +41,7 @@ def create_user(user: UserCreate, users_collection = Depends(get_users_collectio
     if not valid_username_length(user.username):
         raise HTTPException(status_code=400, detail="Username doesn't meet length requirements")
     
-    if not valid_username(user.username, users_collection):
+    if not available_username(user.username, users_collection):
         raise HTTPException(status_code=400, detail="User already registered")
     
     user.password = user.password.strip()
@@ -52,6 +53,8 @@ def create_user(user: UserCreate, users_collection = Depends(get_users_collectio
 
     user_dict = user.model_dump()
     user_dict["password"] = hash_password(user.password)
+    # Add timestamp to creation to determine account age
+    user_dict["created_at"] = datetime.today().strftime('%Y-%m-%d %H:%M:%S')
 
     try:
         users_collection.insert_one(user_dict)
@@ -60,7 +63,15 @@ def create_user(user: UserCreate, users_collection = Depends(get_users_collectio
 
     return {"message" : "User was created successfully"}
 
-def valid_username(username, users_collection):
+@app.get("/valid_username")
+def is_username_valid(username: str, users_collection = Depends(get_users_collection)):
+    if not valid_username_length(username):
+        return {"valid": False, "reason": "length"}
+    if not available_username(username, users_collection):
+        return {"valid": False, "reason": "taken"}
+    return {"valid": True}
+
+def available_username(username, users_collection):
     same_username = users_collection.find_one({"username": username})
     if same_username:
         return False
@@ -112,3 +123,8 @@ def hash_password(password):
     salt = bcrypt.gensalt()
     hashed_password = bcrypt.hashpw(password_bytes, salt)
     return hashed_password
+
+# TODO
+# Security questions
+# Login Routes
+# Change Password Route
