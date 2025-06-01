@@ -1,0 +1,40 @@
+# Godot internal caches (unbedingt ignorieren!)
+.godot/imported/
+.godot/exported/
+.godot/mono/
+.godot/editor/
+.godot/uid_cache.bin
+
+# Godot build and export
+.export/
+.import/
+*.import
+*.tmp
+*.temp
+*.log
+*.cfg
+*.pck
+*.exe
+*.dll
+*.so
+*.dylib
+*.zip
+*.tar.gz
+*.x86_64
+*.mono/
+mono_crash.*
+*.pdb
+*.mdb
+
+# IDE/Editor
+.idea/
+.vscode/
+*.sublime-workspace
+*.sublime-project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# User-specific
+*.uid

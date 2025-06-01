@@ -1,0 +1,41 @@
+[gd_scene load_steps=4 format=3 uid="uid://dp2vri0er4u4s"]
+
+[ext_resource type="Script" uid="uid://bqpqgewhuq7yb" path="res://level.gd" id="1_oi3di"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u52ul"]
+size = Vector2(8000, 50)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vonw3"]
+size = Vector2(400, 20)
+
+[node name="Level" type="Node2D"]
+position = Vector2(388, 568)
+script = ExtResource("1_oi3di")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+position = Vector2(3596, 389)
+shape = SubResource("RectangleShape2D_u52ul")
+
+[node name="ColorRect" type="ColorRect" parent="StaticBody2D"]
+custom_minimum_size = Vector2(8000, 50)
+offset_left = -418.0
+offset_top = 363.0
+offset_right = 7582.0
+offset_bottom = 413.0
+metadata/_edit_use_anchors_ = true
+
+[node name="StaticBody2D2" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2"]
+position = Vector2(1313, 246)
+shape = SubResource("RectangleShape2D_vonw3")
+
+[node name="ColorRect" type="ColorRect" parent="StaticBody2D2"]
+custom_minimum_size = Vector2(400, 20)
+offset_left = 1117.0
+offset_top = 223.0
+offset_right = 1517.0
+offset_bottom = 263.0
+metadata/_edit_use_anchors_ = true
