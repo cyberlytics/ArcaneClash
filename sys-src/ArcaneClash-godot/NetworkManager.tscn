@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://dux81vf6mibt4"]
-
-[ext_resource type="Script" uid="uid://bvly3ncuvu41c" path="res://network_manager.gd" id="1_kwbwt"]
-
-[node name="Node" type="Node"]
-script = ExtResource("1_kwbwt")

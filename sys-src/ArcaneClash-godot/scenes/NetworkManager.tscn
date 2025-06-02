@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://begpxu11cslby"]
+
+[ext_resource type="Script" uid="uid://pdtj875q6gde" path="res://scripts/network_manager.gd" id="1_088xk"]
+
+[node name="NetworkManager" type="Node"]
+script = ExtResource("1_088xk")
