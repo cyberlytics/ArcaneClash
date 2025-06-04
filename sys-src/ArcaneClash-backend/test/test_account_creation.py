@@ -124,3 +124,64 @@ def test_username_available():
 
     res1 = client.get("/valid_username?username=TestUser2")
     assert res1.status_code == 200
+
+def test_successful_login():
+    reset_mock_users()
+
+    res = client.post("/register",
+     json={
+        "username": "UniqueUserName",
+        "password": "SafePa55word_123"
+        }
+    )
+    assert res.status_code == 200
+
+    res = client.post("/login",
+     json={
+        "username": "UniqueUserName",
+        "password": "SafePa55word_123"
+        }
+    )
+    assert res.status_code == 200
+
+def test_wrong_password_login():
+    reset_mock_users()
+
+    res = client.post("/register",
+     json={
+        "username": "UniqueUserName",
+        "password": "SafePa55word_123"
+        }
+    )
+    assert res.status_code == 200
+
+    res = client.post("/login",
+     json={
+        "username": "UniqueUserName",
+        "password": "Falsches_Passwort231"
+        }
+    )
+    assert res.status_code == 401
+
+def test_token_generation_on_login():
+    reset_mock_users()
+    res = client.post("/register",
+     json={
+        "username": "TokenTestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res.status_code == 200
+
+    res = client.post("/login",
+      json={
+        "username": "TokenTestUser",
+        "password": "SafePa55word_123",
+        "remember_me": True
+    })
+    assert res.status_code == 200
+
+    data = res.json()
+
+    assert "access_token" in data
+    assert "refresh_token" in data
+    assert data["token_type"] == "bearer"

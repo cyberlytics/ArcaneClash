@@ -5,11 +5,19 @@ from dotenv import load_dotenv
 from pydantic import BaseModel
 import os
 import bcrypt
+from jose import jwt
+import time
 
 load_dotenv()
 uri = os.getenv("MONGO_DB_URI")
 client = MongoClient(uri)
 db = client.get_database("arcaneclash")
+
+TOKEN_KEY = os.getenv("TOKEN_KEY")
+ALGORITHM = "HS256"
+
+ACCESS_TOKEN_DURATION = 5 * 60 # 5 Mins
+REFRESH_TOKEN_DURATION = 14 * 24 * 60 * 60 # 14 Days
 
 app = FastAPI()
 
@@ -29,6 +37,11 @@ def ping():
 class UserCreate(BaseModel):
     username: str
     password: str
+
+class UserLogin(BaseModel):
+    username: str
+    password: str
+    remember_me: bool = False # Default
 
 @app.post("/register")
 def create_user(user: UserCreate, users_collection = Depends(get_users_collection)):
@@ -124,7 +137,49 @@ def hash_password(password):
     hashed_password = bcrypt.hashpw(password_bytes, salt)
     return hashed_password
 
+
+@app.post("/login")
+def login(user: UserLogin, users=Depends(get_users_collection)):
+    
+    db_user = users.find_one({"username": user.username})
+
+    if not db_user: # Check if user with that name exists
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+    
+    db_pw = db_user["password"] # DB stores bytes already
+    pw_bytes = user.password.encode("utf-8")
+
+    if not bcrypt.checkpw(pw_bytes, db_pw): # Check if password is valid
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+    
+    return handle_token_creation(user.username, user.remember_me)
+
+# Returns a json with either one or two tokens 
+def handle_token_creation(username, remember_me):
+    access_token_payload = create_token_payload(username, ACCESS_TOKEN_DURATION)
+    access_token = jwt.encode(access_token_payload, TOKEN_KEY, algorithm=ALGORITHM)
+
+    token_json = {
+        "access_token": access_token,
+    }
+
+    if remember_me:
+        refresh_token_payload = create_token_payload(username, REFRESH_TOKEN_DURATION)
+        refresh_token = jwt.encode(refresh_token_payload, TOKEN_KEY, algorithm=ALGORITHM)
+        token_json["refresh_token"] = refresh_token
+    
+    token_json["token_type"] = "bearer" # Add O2Auth2 Standard field
+
+    return token_json
+
+# Creates the payload for a JWT token
+def create_token_payload(username, duration_till_expires):
+    now = time.time()
+    return {
+        "sub": username,
+        "exp": now + duration_till_expires
+    }
+
 # TODO
 # Security questions
-# Login Routes
 # Change Password Route
