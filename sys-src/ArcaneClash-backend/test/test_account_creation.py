@@ -1,0 +1,126 @@
+import mongomock
+from fastapi.testclient import TestClient
+from src.main import app, get_users_collection
+
+# Mock the MongoDB
+mock_users = mongomock.MongoClient()["testdb"]["users"]
+
+# Override users with mock users
+def override_get_users_collection():
+    return mock_users
+
+# Clear the exisiting users in mock users
+def reset_mock_users():
+    mock_users.delete_many({})
+
+app.dependency_overrides[get_users_collection] = override_get_users_collection
+
+client = TestClient(app)
+
+def test_ping_success():
+    res = client.get("/ping")
+    assert res.status_code == 200
+
+def test_register_success():
+    reset_mock_users()
+
+    res = client.post("/register",
+     json={
+        "username": "UniqueUserName",
+        "password": "SafePa55word_123"
+        }
+    )
+    assert res.status_code == 200
+
+def test_register_missing_field():
+    reset_mock_users()
+
+    res = client.post("/register",
+     json={
+        "password": "SafePa55word_123"
+        }
+    )
+    # Code for Unprocessable Content = missing field
+    assert res.status_code == 422
+
+def test_invalid_username_length():
+    # username too short
+    res1 = client.post("/register", json = {"username": "pc", "password": "SafePa55word_123"})
+    assert res1.status_code == 400
+    
+    # username too long 
+    res2 = client.post("/register", json = {"username": "Alexander ist der Schlauste auf der Welt", "password": "SafePa55word_123"})
+    assert res2.status_code == 400
+      
+def test_username_empty():
+    res1 = client.post("/register", json = {"username": "   ", "password": "SafePa55word_123"})
+    assert res1.status_code == 400
+    
+def test_duplicate_user_name():
+    reset_mock_users()
+    
+    res1 = client.post("/register", json={
+        "username": "DuplicateUser",
+        "password": "SafePa55word_123"
+    })
+    assert res1.status_code == 200
+    
+    res2 = client.post("/register", json={
+        "username": "DuplicateUser",
+        "password": "SafePa55word_123"
+    })
+    assert res2.status_code == 400
+
+def test_invalid_password():
+    # password contains space
+    res0 = client.post("/register", json = {"username": "Nutzer0", "password": "Passwort 12!"})
+    assert res0.status_code == 400
+    # password without a digit
+    res1 = client.post("/register", json = {"username": "Nutzer1", "password": "passwortOhneZahl"})
+    assert res1.status_code == 400
+    # password without a capital letter
+    res2 = client.post("/register", json = {"username": "Nutzer2", "password": "passwort987!"})
+    assert res2.status_code == 400
+    # password without a special character
+    res3 = client.post("/register", json = {"username": "Nutzer3", "password": "passwort987A"})
+    assert res3.status_code == 400
+    # password too short
+    res4 = client.post("/register", json = {"username": "Nutzer4", "password": "98765"})
+    assert res4.status_code == 400
+    # password too long 
+    res5 = client.post("/register", json = {"username": "Nutzer4", "password": "DiesesPa55wortIstZuLangErfülltAberAlleAnderenAnforderungen!"})
+    assert res5.status_code == 400
+    # password empty 
+    res6 = client.post("/register", json = {"username": "Nutzer4", "password": "     "})
+    assert res6.status_code == 400
+
+def test_username_not_available():
+    reset_mock_users()
+    
+    res0 = client.post("/register", json={
+        "username": "TestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res0.status_code == 200
+
+    # Already taken
+    res1 = client.get("/valid_username?username=TestUser")
+    assert res1.status_code == 200
+    assert res1.json() == {"valid": False, "reason": "taken"}
+
+    # Username too short
+    res1 = client.get("/valid_username?username=ok")
+    assert res1.status_code == 200
+    assert res1.json() == {"valid": False, "reason": "length"}
+
+def test_username_available():
+    reset_mock_users()
+    
+    res0 = client.post("/register", json={
+        "username": "TestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res0.status_code == 200
+
+    res1 = client.get("/valid_username?username=TestUser2")
+    assert res1.status_code == 200

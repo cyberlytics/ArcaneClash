@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+pymongo
+python-dotenv
+mongomock
+pytest
+httpx
+pytest-cov
+bcrypt
