@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register Page</title>
+  <link rel="stylesheet" href="register_style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/60549e7d81.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="spline-background">
+      <spline-viewer url="https://prod.spline.design/IdCh4Pd9wurGeMxn/scene.splinecode"></spline-viewer>
+    </div>
+
+    <div class="container">
+      <header>
+        <h1 data-aos="fade-down" data-aos-duration="1000" class="logo">
+          <a href="index.html" style="text-decoration: none; color: inherit;">Arcane Clash</a>
+        </h1>        
+      </header>
+    </div>
+
+    <section>
+        <div class ="register-box" data-aos="fade-zoom-in"
+        data-aos-easing="ease-in-back"
+        data-aos-delay="300"
+        data-aos-offset="0" data-aos-duration="1200">
+            <form action="">
+                <h2>Register</h2>
+                <div class="input-box">
+                    <span class ="icon"><i class="fa-solid fa-user"></i></span>
+                    <input type="text" placeholder="username" required>
+                    <label for="username">username</label>
+                </div>
+                <div class="input-box">
+                    <span class ="icon"><i class="fa-solid fa-lock"></i></span>
+                    <input type="password" placeholder="password" required>
+                    <label for="username">password</label>
+                </div>
+                <div class="input-box">
+                    <span class ="icon"><i class="fa-solid fa-unlock-keyhole"></i></span>
+                    <input type="password" placeholder="repeat password" required>
+                    <label for="username">repeat password</label>
+                </div>
+                <button class="btn" type="submit">REGISTER</button>
+
+                <div class="login-link">
+                    <p>Have already an account?<a href="login.html">Login</a></p>
+                </div>
+            </form>
+        </div>
+    </section>
+    <!--
+    <spline-viewer data-aos="fade-zoom-in"
+        data-aos-easing="ease-in-back"
+        data-aos-delay="300"
+        data-aos-offset="0" data-aos-duration="3000" class="spline-left" url="https://prod.spline.design/virDZ1G2e4D3JPp9/scene.splinecode"></spline-viewer>
+
+    <spline-viewer data-aos="fade-zoom-in"
+        data-aos-easing="ease-in-back"
+        data-aos-delay="300"
+        data-aos-offset="0" data-aos-duration="3000" class="spline-right" url="https://prod.spline.design/virDZ1G2e4D3JPp9/scene.splinecode"></spline-viewer>
+    -->
+    <script>
+        const viewer = document.querySelector('spline-viewer');
+        viewer.addEventListener('openContact', () => {
+          window.location.href = 'contact.html';
+        });
+    </script>
+
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.90/build/spline-viewer.js"></script>
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script>AOS.init();</script>
+
+    <!--
+        <script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.90/build/spline-viewer.js"></script>
+    <spline-viewer url="https://prod.spline.design/virDZ1G2e4D3JPp9/scene.splinecode"></spline-viewer>
+    -->
+    <script src="register.js"></script>
+</body>
+</html>

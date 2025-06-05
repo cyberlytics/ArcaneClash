@@ -1,0 +1,141 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'Cinzel', serif;
+    background-color: black;
+    color: #e7e7e7;
+    min-height: 100vh;
+    line-height: 1.5;
+    position: relative;
+    overflow-x: hidden;
+  }
+  
+  /* FULLSCREEN SPLINE BACKGROUND */
+  .spline-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -100;
+  }
+  
+  .spline-background spline-viewer {
+    width: 100%;
+    height: 100%;
+  }
+  
+  /* CONTAINER */
+  .container {
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 2rem;
+    position: relative;
+    overflow: hidden;
+    z-index: 0;
+  }
+  
+  /* HEADER */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 5rem;
+  }
+  
+  header h1 {
+    margin: 0;
+    font-size: 3rem;
+    font-weight: 300;
+  }
+
+  
+  /* MAIN CONTENT */
+  main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(90vh - 6rem);
+  }
+  
+  .content {
+    max-width: 50rem;
+    margin: 10%;
+    z-index: 999;
+  }
+  
+  .content h1 {
+    font-size: 4rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    margin: 2rem 0;
+    line-height: 1.2;
+    text-shadow: 0 0 10px rgba(128, 128, 128, 0.418);
+  }
+  
+  .description {
+    font-size: 1.2rem;
+    letter-spacing: 0.05em;
+    max-width: 35rem;
+    color: yellow;
+    z-index: 999;
+  }
+  .buttons {
+    display: flex;
+    margin-top: 3rem;
+  }
+
+  .box {
+    display: flex;
+    gap: 1rem;
+  }
+  
+
+  .btn-windows{
+    text-decoration: none;
+    border: 1px solid yellow;
+    padding: 0.7rem 1.2rem;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    transition: background-color 0.2s ease;
+  }
+
+  .btn-windows:hover{
+    background-color: yellow;
+  }
+
+  .btn-linux {
+    text-decoration: none;
+    border: 1px solid yellow;
+    padding: 0.7rem 1.2rem;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    transition: background-color 0.2s ease;
+  }
+
+  .btn-linux:hover{
+    background-color: yellow;
+  }
+
+  .btn-mac {
+    text-decoration: none;
+    border: 1px solid yellow;
+    padding: 0.7rem 1.2rem;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    transition: background-color 0.2s ease;
+  }
+
+  .btn-mac:hover{
+    background-color: yellow;
+  }
