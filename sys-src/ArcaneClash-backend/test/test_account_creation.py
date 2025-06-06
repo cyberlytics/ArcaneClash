@@ -1,6 +1,10 @@
 import mongomock
+import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
-from src.main import app, get_users_collection
+import time
+from jose import jwt
+from src.main import app, get_users_collection, verify_token, TOKEN_KEY, ALGORITHM
 
 # Mock the MongoDB
 mock_users = mongomock.MongoClient()["testdb"]["users"]
@@ -163,6 +167,17 @@ def test_wrong_password_login():
     )
     assert res.status_code == 401
 
+def test_not_excisting_username_login():
+    reset_mock_users()
+
+    res = client.post("/login",
+     json={
+        "username": "NotExistingUsername",
+        "password": "Falsches_Passwort231"
+        }
+    )
+    assert res.status_code == 401
+
 def test_token_generation_on_login():
     reset_mock_users()
     res = client.post("/register",
@@ -185,3 +200,129 @@ def test_token_generation_on_login():
     assert "access_token" in data
     assert "refresh_token" in data
     assert data["token_type"] == "bearer"
+
+def test_verify_token_not_working_with_random_token():
+    # Random invalid token that should never work 
+    token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJUZasf12141IiLCJpYXQiOjE3NDkyNDUzNTcsImV4cCI6MTc1MDQ1NDk1N30.RUU54xdSRQ8jjxBS85HY690hoXLKdBNHFJ0wZFSgloU"
+
+    with pytest.raises(HTTPException) as exc:
+        verify_token(token)
+
+    assert exc.value.status_code == 401
+    assert "invalid" in exc.value.detail 
+
+def test_verify_token_not_working_with_expired_token():
+    now = int(time.time())
+    # Create expired token
+    payload = {
+        "sub": "TestUser",
+        "type": "access",
+        "iat": now,
+        "exp": now - 10 # Set expiry timestamp in the past 
+    }
+    # Use imported Key and Algorithm from main.py to encode
+    token = jwt.encode(payload, TOKEN_KEY, algorithm=ALGORITHM)
+
+    with pytest.raises(HTTPException) as exc:
+        verify_token(token)
+
+    assert exc.value.status_code == 401
+    assert "expired" in exc.value.detail 
+
+def test_refresh_access_token_working_with_refresh_token():
+    reset_mock_users()
+    res = client.post("/register",
+     json={
+        "username": "TokenTestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res.status_code == 200
+
+    res = client.post("/login",
+      json={
+        "username": "TokenTestUser",
+        "password": "SafePa55word_123",
+        "remember_me": True
+    })
+    assert res.status_code == 200
+
+    data = res.json()
+    refresh_token = data["refresh_token"]
+    header = {"Authorization": f"Bearer {refresh_token}"}
+
+    res = client.get("/refresh_access_token", headers=header)
+    assert res.status_code == 200
+    assert "access_token" in data
+    assert data["token_type"] == "bearer"
+
+def test_refresh_access_token_not_working_with_access_token():
+    reset_mock_users()
+    res = client.post("/register",
+     json={
+        "username": "TokenTestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res.status_code == 200
+
+    res = client.post("/login",
+      json={
+        "username": "TokenTestUser",
+        "password": "SafePa55word_123",
+        "remember_me": True
+    })
+    assert res.status_code == 200
+
+    data = res.json()
+    access_token = data["access_token"]
+    header = {"Authorization": f"Bearer {access_token}"}
+
+    res = client.get("/refresh_access_token", headers=header)
+    assert res.status_code == 403
+
+def test_me_route_working_with_access_token():
+    reset_mock_users()
+    res = client.post("/register",
+     json={
+        "username": "TokenTestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res.status_code == 200
+
+    res = client.post("/login",
+      json={
+        "username": "TokenTestUser",
+        "password": "SafePa55word_123",
+        "remember_me": True
+    })
+    assert res.status_code == 200
+
+    data = res.json()
+    access_token = data["access_token"]
+    header = {"Authorization": f"Bearer {access_token}"}
+
+    res = client.get("/me", headers=header)
+    assert res.status_code == 200
+
+def test_me_route__not_working_with_refresh_token():
+    reset_mock_users()
+    res = client.post("/register",
+     json={
+        "username": "TokenTestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res.status_code == 200
+
+    res = client.post("/login",
+      json={
+        "username": "TokenTestUser",
+        "password": "SafePa55word_123",
+        "remember_me": True
+    })
+    assert res.status_code == 200
+
+    data = res.json()
+    refresh_token = data["refresh_token"]
+    header = {"Authorization": f"Bearer {refresh_token}"}
+
+    res = client.get("/me", headers=header)
+    assert res.status_code == 403
