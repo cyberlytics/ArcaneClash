@@ -31,18 +31,20 @@
                 <h2>Register</h2>
                 <div class="input-box">
                     <span class ="icon"><i class="fa-solid fa-user"></i></span>
-                    <input type="text" placeholder="username" required>
+                    <input type="text" placeholder="username" id = "username" required>
                     <label for="username">username</label>
                 </div>
                 <div class="input-box">
-                    <span class ="icon"><i class="fa-solid fa-lock"></i></span>
-                    <input type="password" placeholder="password" required>
-                    <label for="username">password</label>
+                    <span class ="icon"><i id = "lock-icon" class="fa-solid fa-lock"></i></span>
+                    <input type="password" placeholder="password" id="password" required>
+                    <label for="password">password</label>
+                    <div id="password-message" class="error-message"></div>
                 </div>
                 <div class="input-box">
-                    <span class ="icon"><i class="fa-solid fa-unlock-keyhole"></i></span>
-                    <input type="password" placeholder="repeat password" required>
-                    <label for="username">repeat password</label>
+                    <span class ="icon"><i id = "lock-icon-repeated" class="fa-solid fa-lock"></i></span>
+                    <input type="password" placeholder="repeat password" id="repeated-password" required>
+                    <label for="repeated-password">repeat password</label>
+                    <div id="repeated-password-message" class="error-message"></div>
                 </div>
                 <button class="btn" type="submit">REGISTER</button>
 
