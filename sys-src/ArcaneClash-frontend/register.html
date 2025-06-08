@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel&display=swap" rel="stylesheet" />
   <script src="https://kit.fontawesome.com/60549e7d81.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@2.4.0/dist/purify.min.js"></script>
 </head>
 <body>
     <div class="spline-background">
@@ -27,24 +28,26 @@
         data-aos-easing="ease-in-back"
         data-aos-delay="300"
         data-aos-offset="0" data-aos-duration="1200">
+        <div id = "server-feedback" class ="hidden"></div>
             <form action="">
                 <h2>Register</h2>
                 <div class="input-box">
                     <span class ="icon"><i class="fa-solid fa-user"></i></span>
-                    <input type="text" placeholder="username" id = "username" required>
+                    <input type="text" placeholder="username" id = "username" required maxlength ="30">
                     <label for="username">username</label>
                 </div>
                 <div class="input-box">
                     <span class ="icon"><i id = "lock-icon" class="fa-solid fa-lock"></i></span>
-                    <input type="password" placeholder="password" id="password" required>
+                    <input type="password" placeholder="password" id="password" required maxlength ="30">
                     <label for="password">password</label>
-                    <div id="password-message" class="error-message"></div>
                 </div>
                 <div class="input-box">
                     <span class ="icon"><i id = "lock-icon-repeated" class="fa-solid fa-lock"></i></span>
-                    <input type="password" placeholder="repeat password" id="repeated-password" required>
+                    <input type="password" placeholder="repeat password" id="repeated-password" required maxlength ="30">
                     <label for="repeated-password">repeat password</label>
-                    <div id="repeated-password-message" class="error-message"></div>
+                </div>
+                <div id = "password-rules" class ="hidden">
+
                 </div>
                 <button class="btn" type="submit">REGISTER</button>
 

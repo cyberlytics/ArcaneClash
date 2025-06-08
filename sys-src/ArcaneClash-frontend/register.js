@@ -1,43 +1,69 @@
 const inputPassword = document.getElementById('password');
 const inputPasswordRepeated = document.getElementById('repeated-password');
 const inputUsername = document.getElementById('username');
+const lockIcon = document.getElementById('lock-icon');
+const lockIconRepeated = document.getElementById('lock-icon-repeated');
+
+// if user klicks outside the username input
+inputUsername.addEventListener('blur', () =>{
+    let username = getSanitizedElementInput('username');
+    username = username.trim();
+    let validUsername = checkValidUsername(username);
+});
+
+const passwordRules = document.getElementById('password-rules');
+let filledRules = false;
 
 inputPassword.addEventListener('input', () => {
-    const password = document.getElementById('password').value;
-    const lockIcon = document.getElementById('lock-icon');
+    let password = getSanitizedElementInput('password');
+    password = password.trim();
 
+    // password rules
+    if (!filledRules) {
+        fillPasswordRules();
+        filledRules = true;
+    }
     // check valid password
     if (checkValidPassword(password)){
         // change lock icon
-        lockIcon.classList.add('valid');
+        changeIcon(lockIcon, true);
+        // hide password rules
+        passwordRules.classList.remove('visible');
+        passwordRules.classList.add('hidden');
     } else {
         // change lock icon back
-        lockIcon.classList.remove('valid');
+        changeIcon(lockIcon, false);
+        changeIcon(lockIconRepeated,false);
+        // show password rules
+        passwordRules.classList.remove('hidden');
+        passwordRules.classList.add('visible');
     }
-})
+    // clear repeat password
+    inputPasswordRepeated.value = '';
+});
 
 inputPasswordRepeated.addEventListener('input', () => {
-    const password = document.getElementById('password').value;
-    const repeatedPassword = document.getElementById('repeated-password').value;
-    password.trim();
-    repeatedPassword.trim();
+    let password = getSanitizedElementInput('password');
+    let repeatedPassword = getSanitizedElementInput('repeated-password');
+    password = password.trim();
+    repeatedPassword = repeatedPassword.trim();
 
     const lockIconRepeated = document.getElementById('lock-icon-repeated');
     if(checkPasswordMatch(password, repeatedPassword)){
-        lockIconRepeated.classList.add('valid');
+        changeIcon(lockIconRepeated, true);
     } else {
-        lockIconRepeated.classList.remove('valid');
+        changeIcon(lockIconRepeated, false);
     }
-})
+});
 
 function checkValidPassword(password){
     // Not empty
-    if (password.value === ''){
+    if (password === ''){
         return false;
     }
     // Length 12 - 30
-    minLength = 12;
-    maxLength = 30;
+    const minLength = 12;
+    const maxLength = 30;
     const passwordLength = password.length;
     if (passwordLength < minLength || passwordLength > maxLength){
         return false;
@@ -77,4 +103,70 @@ function checkPasswordMatch(password, repeatedPassword){
         return true;
     }
     return false;
+}
+
+// Return the cleaned user input to avoid malicious XSS attacks 
+function getSanitizedElementInput(elementId){
+    const input = document.getElementById(elementId).value;
+    if(!input){
+        return '';
+    }
+    return DOMPurify.sanitize(input);
+}
+
+// change color of icon when input is valid
+function changeIcon(iconElement, isValid){
+    if (!iconElement){
+        return;
+    }
+    if (isValid){
+        iconElement.classList.add('valid');
+    } else {
+        iconElement.classList.remove('valid');
+    }
+}
+function fillPasswordRules(){
+    const rules = [
+        "At least 12 characters",
+        "At least 1 uppercase letter",
+        "At least 1 number",
+        "At least 1 special character",
+        "No space allowed"
+    ];
+    const ul = document.createElement('ul');
+    for (let i = 0; i < rules.length; i++) {
+        const li = document.createElement('li');
+        li.textContent = `${rules[i]}`;
+        ul.appendChild(li);
+    }
+    passwordRules.appendChild(ul);
+}
+function checkValidUsername(username){
+    const maxLength = 30;
+    const minLength = 3;
+    let usernameLength = username.length;
+    if (usernameLength < minLength || usernameLength > maxLength){
+        // feedback in popup
+        showPopup("Username length should be between 3 and 30");
+        return false;
+    }
+    hidePopup();
+    return true;
+}
+function showPopup(message){
+    const popup = document.getElementById('server-feedback');
+    if (!popup){
+        return;
+    }
+    popup.textContent = message;
+    popup.classList.remove('hidden');
+    popup.classList.add('visible');
+}
+function hidePopup(){
+    const popup = document.getElementById('server-feedback');
+    if (!popup){
+        return;
+    }
+    popup.classList.remove('visible');
+    popup.classList.add('hidden');
 }

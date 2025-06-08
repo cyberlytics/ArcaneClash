@@ -6,12 +6,23 @@ from pydantic import BaseModel
 import os
 import bcrypt
 
+from fastapi.middleware.cors import CORSMiddleware
+
 load_dotenv()
 uri = os.getenv("MONGO_DB_URI")
 client = MongoClient(uri)
 db = client.get_database("arcaneclash")
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    # change localhost
+    allow_origins=["http://localhost:5500"],
+    allow_credentials=True,
+    allow_methods=["GET","POST"],
+    allow_headers=["*"],
+)
 
 # Collection is used as a dependency to mock it in testing
 def get_users_collection():
