@@ -21,6 +21,34 @@ app.dependency_overrides[get_users_collection] = override_get_users_collection
 
 client = TestClient(app)
 
+def test_cors_headers():
+    response = client.options(
+        "/ping",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "Authorization",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert "Authorization" in response.headers["access-control-allow-headers"]
+    assert response.headers["access-control-allow-credentials"] == "true"
+
+def test_wrong_origin_cors_headers():
+    response = client.options(
+        "/ping",
+        headers={
+            "Origin": "http://localhost:9999",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "Authorization",
+        },
+    )
+
+    # allow-origin header has to be empty, so that access is denied
+    assert response.headers.get("access-control-allow-origin") is None
+
 def test_ping_success():
     res = client.get("/ping")
     assert res.status_code == 200

@@ -25,6 +25,7 @@ REFRESH_TOKEN_DURATION = 14 * 24 * 60 * 60 # 14 Days
 app = FastAPI()
 
 # Dev Frontend Local Hosts
+# TODO Add Production Ip/Url to these allowed origins
 origins = [
     "http://localhost:3000",
     "http://localhost:5500"
