@@ -1,6 +1,7 @@
 from datetime import datetime
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.security import HTTPBearer
+from fastapi.middleware.cors import CORSMiddleware
 from pymongo import MongoClient
 from dotenv import load_dotenv
 from pydantic import BaseModel
@@ -23,8 +24,22 @@ REFRESH_TOKEN_DURATION = 14 * 24 * 60 * 60 # 14 Days
 
 app = FastAPI()
 
+# Dev Frontend Local Hosts
+origins = [
+    "http://localhost:3000",
+    "http://localhost:5500"
+]
+
+# Enable CORS Access through the browser for our frontend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # TODO 
-# Add CORS policy
 # Add IP based rate limiting for routes (especially register/login/refresh_access_token)
 
 # Collection is used as a dependency to mock it in testing
