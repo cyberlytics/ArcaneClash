@@ -4,59 +4,65 @@ const inputUsername = document.getElementById('username');
 const lockIcon = document.getElementById('lock-icon');
 const lockIconRepeated = document.getElementById('lock-icon-repeated');
 
-// if user klicks outside the username input
-inputUsername.addEventListener('blur', () =>{
+if (inputUsername){
+    // if user clicks outside the username input
+    inputUsername.addEventListener('blur', () =>{
     let username = getSanitizedElementInput('username');
     username = username.trim();
     let validUsername = checkValidUsername(username);
 });
+}
 
 const passwordRules = document.getElementById('password-rules');
 let filledRules = false;
 
-inputPassword.addEventListener('input', () => {
-    let password = getSanitizedElementInput('password');
-    password = password.trim();
+if (inputPassword){
+    inputPassword.addEventListener('input', () => {
+        let password = getSanitizedElementInput('password');
+        password = password.trim();
 
-    // password rules
-    if (!filledRules) {
-        fillPasswordRules();
-        filledRules = true;
-    }
-    // check valid password
-    if (checkValidPassword(password)){
-        // change lock icon
-        changeIcon(lockIcon, true);
-        // hide password rules
-        passwordRules.classList.remove('visible');
-        passwordRules.classList.add('hidden');
-    } else {
-        // change lock icon back
-        changeIcon(lockIcon, false);
-        changeIcon(lockIconRepeated,false);
-        // show password rules
-        passwordRules.classList.remove('hidden');
-        passwordRules.classList.add('visible');
-    }
-    // clear repeat password
-    inputPasswordRepeated.value = '';
-});
+        // password rules
+        if (!filledRules) {
+            fillPasswordRules();
+            filledRules = true;
+        }
+        // check valid password
+        if (checkValidPassword(password)){
+            // change lock icon
+            changeIcon(lockIcon, true);
+            // hide password rules
+            passwordRules.classList.remove('visible');
+            passwordRules.classList.add('hidden');
+        } else {
+            // change lock icon back
+            changeIcon(lockIcon, false);
+            changeIcon(lockIconRepeated,false);
+            // show password rules
+            passwordRules.classList.remove('hidden');
+            passwordRules.classList.add('visible');
+        }
+        // clear repeat password
+        inputPasswordRepeated.value = '';
+    });
+}
 
-inputPasswordRepeated.addEventListener('input', () => {
-    let password = getSanitizedElementInput('password');
-    let repeatedPassword = getSanitizedElementInput('repeated-password');
-    password = password.trim();
-    repeatedPassword = repeatedPassword.trim();
+if (inputPasswordRepeated){
+    inputPasswordRepeated.addEventListener('input', () => {
+        let password = getSanitizedElementInput('password');
+        let repeatedPassword = getSanitizedElementInput('repeated-password');
+        password = password.trim();
+        repeatedPassword = repeatedPassword.trim();
 
-    const lockIconRepeated = document.getElementById('lock-icon-repeated');
-    if(checkPasswordMatch(password, repeatedPassword)){
-        changeIcon(lockIconRepeated, true);
-    } else {
-        changeIcon(lockIconRepeated, false);
-    }
-});
+        const lockIconRepeated = document.getElementById('lock-icon-repeated');
+        if(checkPasswordMatch(password, repeatedPassword)){
+            changeIcon(lockIconRepeated, true);
+        } else {
+            changeIcon(lockIconRepeated, false);
+        }
+    });
+}
 
-function checkValidPassword(password){
+export function checkValidPassword(password){
     // Not empty
     if (password === ''){
         return false;
