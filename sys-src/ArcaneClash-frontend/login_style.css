@@ -3,7 +3,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Cinzel', serif;;
+    font-family: 'Arial', sans-serif;
 }
 
 .spline-background {
@@ -114,6 +114,23 @@ h2{
     color: white;
     font-size: 1.2em;
     line-height: 57px;
+}
+
+.input-box .toggle-password {
+    position: absolute;
+    right: 8px;
+    color: white;
+    font-size: 1.2em;
+    line-height: 57px;
+    cursor: pointer;
+}
+
+#invisible {
+    display: allow;
+}
+
+#visible{
+    display: none;
 }
 
 .remember-forgot{
