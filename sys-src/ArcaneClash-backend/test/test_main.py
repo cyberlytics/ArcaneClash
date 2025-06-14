@@ -195,7 +195,7 @@ def test_wrong_password_login():
     )
     assert res.status_code == 401
 
-def test_not_excisting_username_login():
+def test_not_existing_username_login():
     reset_mock_users()
 
     res = client.post("/login",
@@ -331,7 +331,7 @@ def test_me_route_working_with_access_token():
     res = client.get("/me", headers=header)
     assert res.status_code == 200
 
-def test_me_route__not_working_with_refresh_token():
+def test_me_route_not_working_with_refresh_token():
     reset_mock_users()
     res = client.post("/register",
      json={
@@ -354,3 +354,58 @@ def test_me_route__not_working_with_refresh_token():
 
     res = client.get("/me", headers=header)
     assert res.status_code == 403
+
+def test_user_stats_after_creation():
+    reset_mock_users()
+    res = client.post("/register",
+     json={
+        "username": "StatsTestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res.status_code == 200
+
+    res = client.post("/login",
+      json={
+        "username": "StatsTestUser",
+        "password": "SafePa55word_123",
+        "remember_me": True
+    })
+    assert res.status_code == 200
+
+    data = res.json()
+    access_token = data["access_token"]
+    header = {"Authorization": f"Bearer {access_token}"}
+
+    res = client.get("/user_stats", headers=header)
+    assert res.status_code == 200
+
+    data = res.json()
+    assert data.get("deaths") == 0
+    assert data.get("kills") == 0
+    assert data.get("playtime") == 0
+    assert data.get("wins") == 0
+
+def test_user_stats_not_working_with_refresh_token():
+    reset_mock_users()
+    res = client.post("/register",
+     json={
+        "username": "StatsTestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res.status_code == 200
+
+    res = client.post("/login",
+      json={
+        "username": "StatsTestUser",
+        "password": "SafePa55word_123",
+        "remember_me": True
+    })
+    assert res.status_code == 200
+
+    data = res.json()
+    refresh_token = data["refresh_token"]
+    header = {"Authorization": f"Bearer {refresh_token}"}
+
+    res = client.get("/user_stats", headers=header)
+    assert res.status_code == 403
+    

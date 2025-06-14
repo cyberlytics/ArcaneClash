@@ -102,7 +102,7 @@ def create_user(user: UserCreate, users_collection = Depends(get_users_collectio
         "kills": 0,
         "deaths": 0,
         "playtime": 0, # Stored in minutes
-        "last_played_at": None
+        "last_played_at": datetime.today().strftime('%Y-%m-%d %H:%M:%S') # Default to account creation timestamp
     }
 
     try:
@@ -265,6 +265,23 @@ def return_logged_in_user(token = Depends(oauth2_scheme)):
     if token_type != "access":
         raise HTTPException(status_code=403, detail="Invalid token type for checking if logged in")
     return {"username" : username}
+
+@app.get("/user_stats")
+def return_user_stats(token = Depends(oauth2_scheme), users = Depends(get_users_collection)):
+    payload = verify_token(token.credentials)
+    username = payload.get("sub")
+    token_type = payload.get("type")
+
+    if token_type != "access":
+        raise HTTPException(status_code=403, detail="Invalid token type for requesting user stats")
+    
+    user = users.find_one({"username": username})
+    if user: # Check if that user still exists in the database
+        stats = user.get("game_stats")
+        return stats
+    
+    raise HTTPException(status_code=403, detail="User not found")
+
 
 @app.get("/best_players")
 def get_best_players(users_collection = Depends(get_users_collection)):
