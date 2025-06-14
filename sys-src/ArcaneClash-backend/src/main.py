@@ -42,7 +42,6 @@ app.add_middleware(
 
 # TODO 
 # Add IP based rate limiting for routes (especially register/login/refresh_access_token)
-
 # Collection is used as a dependency to mock it in testing
 def get_users_collection():
     return db["users"]
