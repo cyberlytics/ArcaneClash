@@ -22,6 +22,14 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_DURATION = 5 * 60 # 5 Mins
 REFRESH_TOKEN_DURATION = 14 * 24 * 60 * 60 # 14 Days
 
+# Don't query and calculate best players again for every request --> in memory cache
+BEST_N_PLAYERS = 10 # Best N players that get returned
+cached_best_players = None
+best_players_last_updated_timestamp = 946681200 # Default to a timestamp always older than cache lifetime (2000-01-01)
+BEST_PLAYERS_CACHE_CYCLE = 30 * 60 # 30 Mins
+# Which stat (kills, death, playtime, kd_ratio, wins) to determine best players
+DETERMINE_BEST_PLAYERS_BY = "wins"
+
 app = FastAPI()
 
 # Dev Frontend Local Hosts
@@ -89,6 +97,13 @@ def create_user(user: UserCreate, users_collection = Depends(get_users_collectio
     user_dict["password"] = hash_password(user.password)
     # Add timestamp to creation to determine account age
     user_dict["created_at"] = datetime.today().strftime('%Y-%m-%d %H:%M:%S')
+    user_dict["game_stats"] = {
+        "wins": 0,
+        "kills": 0,
+        "deaths": 0,
+        "playtime": 0, # Stored in minutes
+        "last_played_at": None
+    }
 
     try:
         users_collection.insert_one(user_dict)
@@ -250,6 +265,81 @@ def return_logged_in_user(token = Depends(oauth2_scheme)):
     if token_type != "access":
         raise HTTPException(status_code=403, detail="Invalid token type for checking if logged in")
     return {"username" : username}
+
+@app.get("/best_players")
+def get_best_players(users_collection = Depends(get_users_collection)):
+    # Check to see if memory has best players cached
+    if cached_best_players is not None:
+        # If no timestamp exists update the best players anyways
+        if best_players_last_updated_timestamp is None:
+            calculate_best_players(users_collection)
+        else:
+            now = int(time.time())  # Current timestamp
+            seconds_since_last_updated = now - best_players_last_updated_timestamp
+            # Check if enough time has passed to update the best players again
+            if seconds_since_last_updated > BEST_PLAYERS_CACHE_CYCLE:
+                calculate_best_players(users_collection)
+    else:
+        calculate_best_players(users_collection)
+
+    # If calculation doesn't produce a best players list return an error
+    if cached_best_players is None:
+        raise HTTPException(status_code=503, detail="Failed to provide a list of the best players")
+    
+    return cached_best_players
+
+def calculate_best_players(users_collection):
+    global cached_best_players, best_players_last_updated_timestamp
+    # Fetch all users
+    users = list(users_collection.find()) # List to make them into in memory object
+    players = []
+
+    # Check if all the stats are there
+    for user in users:
+        username = user.get("username")
+        if not username: # Skip user if there is no username
+            continue
+        stats = user.get("game_stats")
+        if not stats: # Skip user if stats don't exist
+            continue 
+        deaths = stats.get("deaths", 0)
+        kills = stats.get("kills", 0)   
+        kd_ratio = round(kills / deaths, 2)
+
+        players.append((username,
+        {
+            "kills": kills,
+            "deaths": deaths,
+            "kd_ratio": kd_ratio,
+            "wins": stats.get("wins", 0),
+            "playtime": stats.get("playtime", 0)
+        }
+        ))
+    
+    # Abort if no players are left 
+    if players == []:
+        cached_best_players = None
+        best_players_last_updated_timestamp = int(time.time())
+        return
+    # Check if the field constant is in the first player stats
+    if DETERMINE_BEST_PLAYERS_BY not in players[0][1]:
+        cached_best_players = None
+        best_players_last_updated_timestamp = int(time.time())
+        print("Constant for best players determination isn't in stats!")
+        return
+    
+    # Sort by the field of interest fo the best player
+    players.sort(key=lambda tuple: tuple[1][DETERMINE_BEST_PLAYERS_BY], reverse=True)
+
+    # Select top N players
+    best_players = players[0:BEST_N_PLAYERS]
+    # Format into a proper JSON structure
+    best_players_dict = {username: stats for username, stats in best_players}
+
+    # Update the cache
+    cached_best_players = best_players_dict
+    # Update the last updated time
+    best_players_last_updated_timestamp = int(time.time())
 
 # TODO
 # Security questions
