@@ -33,13 +33,19 @@
             data-aos-offset="0" data-aos-duration="2000">
             THE BEST<br>PLAYERS
         </h1>
-        <p data-aos="fade-zoom-in"
+        <table data-aos="fade-zoom-in"
            data-aos-easing="ease-in-back"
            data-aos-delay="300"
            data-aos-offset="0" data-aos-duration="2500"
-           class="description">
-           Dies ist eine Tabelle mit den besten Arcane Clash Spielern. Welche durch eine JSON Datei geladen wird.
-        </p>
+           class="description"
+           onload="createTable()">
+          <th>
+            Username
+          </th>
+          <th>
+            Kills
+          </th>
+      </table>
       </div>
     </main>
 
@@ -68,6 +74,10 @@
 <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
 <script>
   AOS.init();
+</script>
+<script src="index.js.js"></script>
+<script>
+  window.onload(createTable());
 </script>
 </body>
 </html>

@@ -29,19 +29,23 @@
                 <h2>Login</h2>
                 <div class="input-box">
                     <span class ="icon"><i class="fa-solid fa-user"></i></span>
-                    <input type="text" placeholder="username" required>
-                    <label for="username">username</label>
+                    <input type="text" placeholder="username" required id="username_box">
+                    <label for="username">USERNAME</label>
                 </div>
                 <div class="input-box">
-                    <span class ="icon"><i class="fa-solid fa-lock"></i></span>
-                    <input type="password" placeholder="password" required>
-                    <label for="username">password</label>
+                  <div class="toggle-password" onclick="changeIcon()">
+                    <i class="fa-solid fa-eye-slash" id="invisible"></i>
+                    <i class="fa-solid fa-eye" id="visible"></i>
+                  </div>
+                  <!--<span class="icon"><i class="fa-solid fa-lock"></i></span>-->
+                  <input type="password" id="password" placeholder="PASSWORD" required>
+                  <label for="password">PASSWORD</label>
                 </div>
                 <div class="remember-forgot">
-                    <label><input type="checkbox">Remember me</label>
+                    <label><input type="checkbox" id = "check_box">Remember me</label>
                     <a href="#">Forgot password?</a>
                 </div>
-                <button class="btn" onclick="location.href='index.html'">Login</button>
+                <button class="btn" onclick="sendLogin()" type="button">Login</button>
 
                 <div class="register-link">
                     <p>Don't have an account?<a href="register.html">Register</a></p>
@@ -62,6 +66,6 @@
     <script>
       AOS.init();
     </script>
-    <script src="login.js"></script>
+    <script src="login_code.js"></script>
 </body>
 </html>
