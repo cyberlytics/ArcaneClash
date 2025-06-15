@@ -247,3 +247,21 @@ async function checkUsernameBackend(username){
         return false;
     }
 }
+function sendRegister() {
+    if(password.value != repeat.value){
+        console.log("Password doesnt match");
+    }
+    else{
+        fetch("http://localhost:8000/register", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({ username : username.value,
+        password : password.value })
+})
+.then(res => res.json())
+.then(data => console.log(data))
+.catch(err => console.error(err));
+    }
+}
