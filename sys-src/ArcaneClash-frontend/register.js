@@ -4,13 +4,12 @@ const inputUsername = document.getElementById('username');
 const lockIcon = document.getElementById('lock-icon');
 const lockIconRepeated = document.getElementById('lock-icon-repeated');
 const usernameIcon = document.getElementById('username-icon');
-const buttonRegister = document.getElementById
+const buttonRegister = document.getElementById('register-button');
 
 const backendURL = 'http://127.0.0.1:8000';
 
 if (inputUsername){
     // if user clicks outside the username input
-    // event handler is async so we can await backend response
     inputUsername.addEventListener('blur', async() =>{
         let username = getSanitizedElementInput('username');
         username = username.trim();
@@ -44,7 +43,8 @@ if (inputPassword){
             fillPasswordRules();
             filledRules = true;
         }
-        // check valid password
+        // check valid password 
+        // isTyping is true so that popup does`t show during typing
         if (checkValidPassword(password)){
             // change lock icon
             changeIcon(lockIcon, true);
@@ -71,7 +71,6 @@ if (inputPasswordRepeated){
         password = password.trim();
         repeatedPassword = repeatedPassword.trim();
 
-        const lockIconRepeated = document.getElementById('lock-icon-repeated');
         if(checkPasswordMatch(password, repeatedPassword)){
             changeIcon(lockIconRepeated, true);
         } else {
@@ -79,8 +78,8 @@ if (inputPasswordRepeated){
         }
     });
 }
-
-lockIcon.addEventListener('click', () => {
+if(lockIcon){
+    lockIcon.addEventListener('click', () => {
         if (inputPassword.type === 'password') {
             inputPassword.type = 'text';
             lockIcon.classList.remove('fa-lock');
@@ -90,9 +89,10 @@ lockIcon.addEventListener('click', () => {
             lockIcon.classList.remove('fa-lock-open');
             lockIcon.classList.add('fa-lock');
         }
-});
-
-lockIconRepeated.addEventListener('click', () => {
+    });
+}
+if(lockIconRepeated){
+    lockIconRepeated.addEventListener('click', () => {
         if (inputPasswordRepeated.type === 'password') {
             inputPasswordRepeated.type = 'text';
             lockIconRepeated.classList.remove('fa-lock');
@@ -102,11 +102,25 @@ lockIconRepeated.addEventListener('click', () => {
             lockIconRepeated.classList.remove('fa-lock-open');
             lockIconRepeated.classList.add('fa-lock');
         }
-});
+    });
+}
+if(buttonRegister){
+    buttonRegister.addEventListener('click', async () =>{
+        let username = getSanitizedElementInput('username');
+        let password = getSanitizedElementInput('password');
+        let repeat = getSanitizedElementInput('repeated-password');
+        username = username.trim();
+        password = password.trim();
+        repeat = repeat.trim();
+
+        await sendRegister(username, password, repeat);
+    });
+}
 
 export function checkValidPassword(password){
     // Not empty
     if (password === ''){
+        showPopup("Password can not be empty");
         return false;
     }
     // Length 12 - 30
@@ -114,10 +128,12 @@ export function checkValidPassword(password){
     const maxLength = 30;
     const passwordLength = password.length;
     if (passwordLength < minLength || passwordLength > maxLength){
+        showPopup("Password doesn't meet length requirements");
         return false;
     }
     // contains no space
     if (password.includes(' ')){
+        showPopup("Password can't contain spaces");
         return false;
     }
     // password contains at least 1 capital letter, 1 number, 1 special character
@@ -141,15 +157,19 @@ export function checkValidPassword(password){
     }
 
     if (!specialCharacter || !containsDigit || !containsCapitalLetter) {
+        showPopup("Password doesn't meet security requirements");
         return false;
     }
+    hidePopup();
     return true;
 }
 
 function checkPasswordMatch(password, repeatedPassword){
     if (password === repeatedPassword){
+        hidePopup();
         return true;
     }
+    showPopup("Passwords don't match");
     return false;
 }
 
@@ -218,8 +238,9 @@ function hidePopup(){
     popup.classList.remove('visible');
     popup.classList.add('hidden');
 }
+// function needs to be async when calling await
 async function checkUsernameBackend(username){
- try {
+    try {
         const res = await fetch(`${backendURL}/valid_username?username=${encodeURIComponent(username)}`);
 
         if (!res.ok) {
@@ -247,21 +268,58 @@ async function checkUsernameBackend(username){
         return false;
     }
 }
-function sendRegister() {
-    if(password.value != repeat.value){
-        console.log("Password doesnt match");
+
+async function checkBeforeRegister(username, password, repeat){
+    let validUsername = false;
+    let validPassword = false;
+    let rightRepeatedPassword = false;
+
+    // check username 
+    if(checkValidUsername(username)){
+        // check username backend
+        const isUsernameAvailable = await checkUsernameBackend(username);
+        if (isUsernameAvailable) {
+            validUsername = true;
+        }
     }
-    else{
-        fetch("http://localhost:8000/register", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify({ username : username.value,
-        password : password.value })
-})
-.then(res => res.json())
-.then(data => console.log(data))
-.catch(err => console.error(err));
+    // check password 
+    if (checkValidPassword(password)){
+        validPassword = true;
     }
+    // check match password and repeated password
+    if (checkPasswordMatch(password, repeat)){
+        rightRepeatedPassword = true;
+    } 
+
+    if (validUsername && validPassword && rightRepeatedPassword){
+        return true;
+    }
+    return false; 
+}
+
+async function sendRegister(username, password, repeat) {
+    const validRegister = await checkBeforeRegister(username,password, repeat);
+
+    if(!validRegister){
+        return;
+    }
+    fetch(`${backendURL}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json"},
+        body: JSON.stringify({ "username": username,"password": password})
+    })
+    .then(res => {
+        // if status_code is 400
+        if (!res.ok){
+            return res.json().then(data =>{
+                showPopup(data.detail);
+                throw new Error(data.detail);
+            })
+        }
+        return res.json();
+
+    })
+    .catch(err => {
+        console.error(err);
+        showPopup("Server not available")});   
 }
