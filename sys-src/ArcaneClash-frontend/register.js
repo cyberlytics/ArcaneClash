@@ -3,14 +3,32 @@ const inputPasswordRepeated = document.getElementById('repeated-password');
 const inputUsername = document.getElementById('username');
 const lockIcon = document.getElementById('lock-icon');
 const lockIconRepeated = document.getElementById('lock-icon-repeated');
+const usernameIcon = document.getElementById('username-icon');
+const buttonRegister = document.getElementById
+
+const backendURL = 'http://127.0.0.1:8000';
 
 if (inputUsername){
     // if user clicks outside the username input
-    inputUsername.addEventListener('blur', () =>{
-    let username = getSanitizedElementInput('username');
-    username = username.trim();
-    let validUsername = checkValidUsername(username);
-});
+    // event handler is async so we can await backend response
+    inputUsername.addEventListener('blur', async() =>{
+        let username = getSanitizedElementInput('username');
+        username = username.trim();
+        let validUsername = checkValidUsername(username);
+        
+        // check username with backend
+        if(!validUsername){
+            changeIcon(usernameIcon, false);
+            return;
+        }
+        const isUsernameAvailable = await checkUsernameBackend(username);
+        if (!isUsernameAvailable){
+            changeIcon(usernameIcon, false);
+            return;
+        }
+        changeIcon(usernameIcon, true);
+    
+    });
 }
 
 const passwordRules = document.getElementById('password-rules');
@@ -61,6 +79,30 @@ if (inputPasswordRepeated){
         }
     });
 }
+
+lockIcon.addEventListener('click', () => {
+        if (inputPassword.type === 'password') {
+            inputPassword.type = 'text';
+            lockIcon.classList.remove('fa-lock');
+            lockIcon.classList.add('fa-lock-open');
+        } else {
+            inputPassword.type = 'password';
+            lockIcon.classList.remove('fa-lock-open');
+            lockIcon.classList.add('fa-lock');
+        }
+});
+
+lockIconRepeated.addEventListener('click', () => {
+        if (inputPasswordRepeated.type === 'password') {
+            inputPasswordRepeated.type = 'text';
+            lockIconRepeated.classList.remove('fa-lock');
+            lockIconRepeated.classList.add('fa-lock-open');
+        } else {
+            inputPasswordRepeated.type = 'password';
+            lockIconRepeated.classList.remove('fa-lock-open');
+            lockIconRepeated.classList.add('fa-lock');
+        }
+});
 
 export function checkValidPassword(password){
     // Not empty
@@ -175,4 +217,33 @@ function hidePopup(){
     }
     popup.classList.remove('visible');
     popup.classList.add('hidden');
+}
+async function checkUsernameBackend(username){
+ try {
+        const res = await fetch(`${backendURL}/valid_username?username=${encodeURIComponent(username)}`);
+
+        if (!res.ok) {
+            showPopup("Server not available");
+            return false;
+        }
+        const data = await res.json();
+
+        if (data.valid) {
+            hidePopup();
+            return true;
+        } else {
+            if (data.reason === "taken") {
+                showPopup("Username is already taken");
+            }
+            if (data.reason === "length") {
+                showPopup("Username length should be between 3 and 30");
+            }
+            return false;
+        }
+
+    } catch (err) {
+        console.error("Fehler beim Abrufen:", err);
+        showPopup("Server not available");
+        return false;
+    }
 }
