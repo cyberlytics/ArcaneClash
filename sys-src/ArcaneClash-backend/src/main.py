@@ -27,8 +27,15 @@ BEST_N_PLAYERS = 10 # Best N players that get returned
 cached_best_players = None
 best_players_last_updated_timestamp = 946681200 # Default to a timestamp always older than cache lifetime (2000-01-01)
 BEST_PLAYERS_CACHE_CYCLE = 30 * 60 # 30 Mins
-# Which stat (kills, death, playtime, kd_ratio, wins) to determine best players
+# Which stat (kills, death, playtime_mins, kd_ratio, wins) to determine best players
 DETERMINE_BEST_PLAYERS_BY = "wins"
+
+# Stats update constants, deny request if user update is bigger than those
+MAX_KILLS = 20
+MAX_DEATHS = 20
+MAX_PLAYTIME_MINS = 60
+# User can't update stats faster than this
+ALLOWED_STATS_UPDATE_INTERVAL = 30 # 30 Seconds
 
 app = FastAPI()
 
@@ -72,6 +79,15 @@ class UserLogin(BaseModel):
     password: str
     remember_me: bool = True # Default
 
+class UserStatUpdate(BaseModel):
+    username: str
+    kills: int
+    deaths: int
+    playtime_mins: float
+    # Make match result a string instead of just incrementing by whatever number the user gives
+    # --> safety measure to not being able to boost win counter in one request
+    match_result: str
+
 @app.post("/register")
 def create_user(user: UserCreate, users_collection = Depends(get_users_collection)):
     # Using a Pydantic Model ensures we only process input where no field is missing
@@ -101,7 +117,7 @@ def create_user(user: UserCreate, users_collection = Depends(get_users_collectio
         "wins": 0,
         "kills": 0,
         "deaths": 0,
-        "playtime": 0, # Stored in minutes
+        "playtime_mins": 0, # Stored in minutes
         "last_played_at": datetime.today().strftime('%Y-%m-%d %H:%M:%S') # Default to account creation timestamp
     }
 
@@ -282,6 +298,55 @@ def return_user_stats(token = Depends(oauth2_scheme), users = Depends(get_users_
     
     raise HTTPException(status_code=403, detail="User not found")
 
+@app.post("/update_stats")
+def update_user_stats(user_stats: UserStatUpdate, token = Depends(oauth2_scheme), users = Depends(get_users_collection)):
+    payload = verify_token(token.credentials)
+    username = payload.get("sub")
+    token_type = payload.get("type")
+
+    # Check if request is valid
+    if token_type != "access":
+        raise HTTPException(status_code=403, detail="Invalid token type for updating user stats")
+    if username != user_stats.username:
+        raise HTTPException(status_code=403, detail="Can only update stats for user referenced in the token")
+    # Sanity check of values to be updated
+    if user_stats.kills > MAX_KILLS or user_stats.deaths > MAX_DEATHS or user_stats.playtime_mins > MAX_PLAYTIME_MINS:
+        raise HTTPException(status_code=403, detail="Request ")
+    # Only accept request with given match result
+    if user_stats.match_result not in ("win", "loss", "draw"):
+        raise HTTPException(status_code=403, detail="Invalid match result")
+    
+    user = users.find_one({"username": username})
+    if not user: # Check if that user still exists in the database
+        raise HTTPException(status_code=403, detail="User not found")
+    
+    stats = user.get("game_stats")
+    last_played_timestamp = datetime.strptime(stats.get("last_played_at"), "%Y-%m-%d %H:%M:%S")
+    last_played_unix_timestamp = int(last_played_timestamp.timestamp()) 
+    # Check if user is requesting game stat updates too quickly (faster than a round can finish)
+    # Stat updates have to be further apart than given time
+    if (int(time.time()) - last_played_unix_timestamp) < ALLOWED_STATS_UPDATE_INTERVAL:
+        raise HTTPException(status_code=403, detail="You're requesting game stats updates too quickly")
+
+    # Update win counter by one if match result is win
+    wins = 1 if user_stats.match_result == "win" else 0
+
+    users.update_one(
+    {"username": username}, 
+    {
+        "$inc": {
+            "game_stats.kills": user_stats.kills,
+            "game_stats.deaths": user_stats.deaths,
+            "game_stats.playtime_mins": round(user_stats.playtime_mins,2),
+            "game_stats.wins": wins
+        },
+        "$set": {
+            "game_stats.last_played_at": datetime.today().strftime('%Y-%m-%d %H:%M:%S')
+        }
+    })   
+
+    return {"message": "Game stats updated successfully"}
+
 
 @app.get("/best_players")
 def get_best_players(users_collection = Depends(get_users_collection)):
@@ -329,7 +394,7 @@ def calculate_best_players(users_collection):
             "deaths": deaths,
             "kd_ratio": kd_ratio,
             "wins": stats.get("wins", 0),
-            "playtime": stats.get("playtime", 0)
+            "playtime_mins": stats.get("playtime_mins", 0)
         }
         ))
     

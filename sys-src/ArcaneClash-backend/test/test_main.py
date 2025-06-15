@@ -5,6 +5,8 @@ from fastapi.testclient import TestClient
 import time
 from jose import jwt
 from src.main import app, get_users_collection, verify_token, TOKEN_KEY, ALGORITHM
+from src.main import MAX_KILLS, MAX_DEATHS, MAX_PLAYTIME_MINS, ALLOWED_STATS_UPDATE_INTERVAL
+from src.main import BEST_N_PLAYERS
 
 # Mock the MongoDB
 mock_users = mongomock.MongoClient()["testdb"]["users"]
@@ -382,7 +384,7 @@ def test_user_stats_after_creation():
     data = res.json()
     assert data.get("deaths") == 0
     assert data.get("kills") == 0
-    assert data.get("playtime") == 0
+    assert data.get("playtime_mins") == 0
     assert data.get("wins") == 0
 
 def test_user_stats_not_working_with_refresh_token():
@@ -408,4 +410,200 @@ def test_user_stats_not_working_with_refresh_token():
 
     res = client.get("/user_stats", headers=header)
     assert res.status_code == 403
+
+def test_update_user_stats_not_working():
+    reset_mock_users()
+    res = client.post("/register",
+     json={
+        "username": "UpdateStatsTestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res.status_code == 200
+
+    res = client.post("/register",
+     json={
+        "username": "OtherUpdateStatsTestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res.status_code == 200
+
+    res = client.post("/login",
+      json={
+        "username": "UpdateStatsTestUser",
+        "password": "SafePa55word_123",
+        "remember_me": True
+    })
+    assert res.status_code == 200
+
+    data = res.json()
+    access_token = data["access_token"]
+    header = {"Authorization": f"Bearer {access_token}"}
+
+    if ALLOWED_STATS_UPDATE_INTERVAL > 3:
+        # Update not working because time difference between last match (creation date)
+        # and now isn't big enough
+        res = client.post("/update_stats", headers=header,
+        json={
+            "username": "UpdateStatsTestUser",
+            "kills": MAX_KILLS,
+            "deaths": MAX_DEATHS,
+            "playtime_mins": MAX_PLAYTIME_MINS,
+            "match_result": "win"
+        })
+        assert res.status_code == 403
+
+    # Token Username and given Username not matching
+    res = client.post("/update_stats", headers=header,
+    json={
+        "username": "OtherUpdateStatsTestUser",
+        "kills": MAX_KILLS,
+        "deaths": MAX_DEATHS,
+        "playtime_mins": MAX_PLAYTIME_MINS,
+        "match_result": "win"
+    })
+    assert res.status_code == 403
+
+    # Too many kills
+    res = client.post("/update_stats", headers=header,
+    json={
+        "username": "UpdateStatsTestUser",
+        "kills": MAX_KILLS + 1,
+        "deaths": MAX_DEATHS,
+        "playtime_mins": MAX_PLAYTIME_MINS,
+        "match_result": "win"
+    })
+    assert res.status_code == 403
+
+    # Too many deaths
+    res = client.post("/update_stats", headers=header,
+    json={
+        "username": "UpdateStatsTestUser",
+        "kills": MAX_KILLS,
+        "deaths": MAX_DEATHS + 1,
+        "playtime_mins": MAX_PLAYTIME_MINS,
+        "match_result": "win"
+    })
+    assert res.status_code == 403
+
+    # Too much playtime
+    res = client.post("/update_stats", headers=header,
+    json={
+        "username": "UpdateStatsTestUser",
+        "kills": MAX_KILLS,
+        "deaths": MAX_DEATHS,
+        "playtime_mins": MAX_PLAYTIME_MINS + 1,
+        "match_result": "win"
+    })
+    assert res.status_code == 403
+
+    # Invalid match result
+    res = client.post("/update_stats", headers=header,
+    json={
+        "username": "UpdateStatsTestUser",
+        "kills": MAX_KILLS,
+        "deaths": MAX_DEATHS,
+        "playtime_mins": MAX_PLAYTIME_MINS,
+        "match_result": "InvalidMatchResult"
+    })
+    assert res.status_code == 403
+
+def test_update_user_stats():
+    reset_mock_users()
+    res = client.post("/register",
+     json={
+        "username": "UpdateStatsTestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res.status_code == 200
+
+    res = client.post("/login",
+      json={
+        "username": "UpdateStatsTestUser",
+        "password": "SafePa55word_123",
+        "remember_me": True
+    })
+    assert res.status_code == 200
+
+    data = res.json()
+    access_token = data["access_token"]
+    header = {"Authorization": f"Bearer {access_token}"}
     
+    # Can only update after given interval
+    # --> last match set to account creation date if user hasn't played yet
+    time.sleep(ALLOWED_STATS_UPDATE_INTERVAL+1)
+
+    res = client.post("/update_stats", headers=header,
+    json={
+        "username": "UpdateStatsTestUser",
+        "kills": MAX_KILLS,
+        "deaths": MAX_DEATHS,
+        "playtime_mins": MAX_PLAYTIME_MINS,
+        "match_result": "win"
+    })
+    assert res.status_code == 200
+
+    res = client.get("/user_stats", headers=header)
+    assert res.status_code == 200
+
+    data = res.json()
+    assert data.get("deaths") == MAX_DEATHS
+    assert data.get("kills") == MAX_KILLS
+    assert data.get("playtime_mins") == MAX_PLAYTIME_MINS
+    assert data.get("wins") == 1
+
+
+def test_best_players():
+    reset_mock_users()
+    # Register N Players
+    for i in range(BEST_N_PLAYERS):
+        res = client.post("/register",
+        json={
+            "username": f"BestPlayersTestUser{i}",
+            "password": "SafePa55word_123"
+        })
+        assert res.status_code == 200
+    # Can only update after given interval
+    # --> last match set to account creation date if user hasn't played yet
+    time.sleep(ALLOWED_STATS_UPDATE_INTERVAL+1)
+
+    # Login and update the stats for all N Players
+    for i in range(BEST_N_PLAYERS):
+        res = client.post("/login",
+        json={
+            "username": f"BestPlayersTestUser{i}",
+            "password": "SafePa55word_123",
+            "remember_me": True
+        })
+        assert res.status_code == 200
+
+        data = res.json()
+        access_token = data["access_token"]
+        header = {"Authorization": f"Bearer {access_token}"}
+
+        res = client.post("/update_stats", headers=header,
+        json={
+            "username": f"BestPlayersTestUser{i}",
+            "kills": MAX_KILLS,
+            "deaths": MAX_DEATHS,
+            "playtime_mins": MAX_PLAYTIME_MINS,
+            "match_result": "win"
+        })
+        assert res.status_code == 200
+    
+    # Test successful creation of Best Players List
+    res = client.get("/best_players")
+    assert res.status_code == 200
+
+    data = res.json()
+    # Check if all the created players are in the list
+    for i in range(BEST_N_PLAYERS):
+        assert f"BestPlayersTestUser{i}" in data
+
+    # Check to see if cached result is working
+    res = client.get("/best_players")
+    assert res.status_code == 200
+
+    data = res.json()
+    # Check if all the created players are still in the list
+    for i in range(BEST_N_PLAYERS):
+        assert f"BestPlayersTestUser{i}" in data
