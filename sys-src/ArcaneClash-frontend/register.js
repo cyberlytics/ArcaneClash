@@ -37,7 +37,6 @@ if (inputPassword){
     inputPassword.addEventListener('input', () => {
         let password = getSanitizedElementInput('password');
         password = password.trim();
-
         // password rules
         if (!filledRules) {
             fillPasswordRules();
@@ -164,7 +163,7 @@ export function checkValidPassword(password){
     return true;
 }
 
-function checkPasswordMatch(password, repeatedPassword){
+export function checkPasswordMatch(password, repeatedPassword){
     if (password === repeatedPassword){
         hidePopup();
         return true;
@@ -172,8 +171,7 @@ function checkPasswordMatch(password, repeatedPassword){
     showPopup("Passwords don't match");
     return false;
 }
-
-// Return the cleaned user input to avoid malicious XSS attacks 
+// Return the cleaned user input to avoid malicious XSS attacks if later inserted in HTML
 function getSanitizedElementInput(elementId){
     const input = document.getElementById(elementId).value;
     if(!input){
@@ -183,7 +181,7 @@ function getSanitizedElementInput(elementId){
 }
 
 // change color of icon when input is valid
-function changeIcon(iconElement, isValid){
+export function changeIcon(iconElement, isValid){
     if (!iconElement){
         return;
     }
@@ -209,7 +207,7 @@ function fillPasswordRules(){
     }
     passwordRules.appendChild(ul);
 }
-function checkValidUsername(username){
+export function checkValidUsername(username){
     const maxLength = 30;
     const minLength = 3;
     let usernameLength = username.length;
@@ -221,7 +219,7 @@ function checkValidUsername(username){
     hidePopup();
     return true;
 }
-function showPopup(message){
+export function showPopup(message){
     const popup = document.getElementById('server-feedback');
     if (!popup){
         return;
@@ -230,7 +228,7 @@ function showPopup(message){
     popup.classList.remove('hidden');
     popup.classList.add('visible');
 }
-function hidePopup(){
+export function hidePopup(){
     const popup = document.getElementById('server-feedback');
     if (!popup){
         return;
@@ -239,7 +237,7 @@ function hidePopup(){
     popup.classList.add('hidden');
 }
 // function needs to be async when calling await
-async function checkUsernameBackend(username){
+export async function checkUsernameBackend(username){
     try {
         const res = await fetch(`${backendURL}/valid_username?username=${encodeURIComponent(username)}`);
 
@@ -318,6 +316,10 @@ async function sendRegister(username, password, repeat) {
         }
         return res.json();
 
+    })
+    .then(data =>{
+        alert("Registration was successful");
+        window.location.href="login.html";
     })
     .catch(err => {
         console.error(err);
