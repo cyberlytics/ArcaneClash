@@ -87,6 +87,18 @@ def test_invalid_username_length():
     # username too long 
     res2 = client.post("/register", json = {"username": "Alexander ist der Schlauste auf der Welt", "password": "SafePa55word_123"})
     assert res2.status_code == 400
+
+    # username contains space
+    res3 = client.post("/register", json = {"username": "Test User", "password": "SafePa55word_123"})
+    assert res3.status_code == 400
+
+    # username contains special character
+    res4 = client.post("/register", json = {"username": "Test_User!", "password": "SafePa55word_123"})
+    assert res4.status_code == 400
+
+    # username is restricted name
+    res5 = client.post("/register", json = {"username": "admin", "password": "SafePa55word_123"})
+    assert res5.status_code == 400
       
 def test_username_empty():
     res1 = client.post("/register", json = {"username": "   ", "password": "SafePa55word_123"})
@@ -148,6 +160,22 @@ def test_username_not_available():
     res1 = client.get("/valid_username?username=ok")
     assert res1.status_code == 200
     assert res1.json() == {"valid": False, "reason": "length"}
+
+    # Use params to pass on URL encoded special characters
+    # Username contains special character
+    res1 = client.get("/valid_username", params={"username": "Test User"})
+    assert res1.status_code == 200
+    assert res1.json() == {"valid": False, "reason": "space"}
+
+    # Username contains special character
+    res1 = client.get("/valid_username", params={"username": "Fred!"})
+    assert res1.status_code == 200
+    assert res1.json() == {"valid": False, "reason": "special characters"}
+
+    # Username is part of protected names
+    res1 = client.get("/valid_username?username=admin")
+    assert res1.status_code == 200
+    assert res1.json() == {"valid": False, "reason": "restricted name"}
 
 def test_username_available():
     reset_mock_users()

@@ -101,6 +101,18 @@ def create_user(user: UserCreate, users_collection = Depends(get_users_collectio
     if not valid_username_length(user.username):
         raise HTTPException(status_code=400, detail="Username doesn't meet length requirements")
     
+    # Username can't contain any space
+    space = " "
+    if space in user.username:
+        raise HTTPException(status_code=400, detail="Username can't contain space")
+
+    # Dont allow special characters (especially $) to not allow harmful mongo query injection
+    if not valid_username_special_chars(user.username):
+        raise HTTPException(status_code=400, detail="Username can't contain special characters")
+    
+    if not valid_username_restricted_names(user.username):
+        raise HTTPException(status_code=400, detail="This username is protected and can't be used")
+    
     if not available_username(user.username, users_collection):
         raise HTTPException(status_code=400, detail="User already registered")
     
@@ -136,13 +148,35 @@ def create_user(user: UserCreate, users_collection = Depends(get_users_collectio
 def is_username_valid(username: str, users_collection = Depends(get_users_collection)):
     if not valid_username_length(username):
         return {"valid": False, "reason": "length"}
+    space = " "
+    if space in username:
+        return {"valid": False, "reason": "space"}
+    if not valid_username_special_chars(username):
+        return {"valid": False, "reason": "special characters"}
+    if not valid_username_restricted_names(username):
+        return {"valid": False, "reason": "restricted name"}
     if not available_username(username, users_collection):
         return {"valid": False, "reason": "taken"}
+    # Only valid username if no criteria of the above met
     return {"valid": True}
 
 def available_username(username, users_collection):
     same_username = users_collection.find_one({"username": username})
     if same_username:
+        return False
+    return True
+
+def valid_username_special_chars(username):
+    special_chars = "!#$%&'()*+,-./:;<=>?@[\\]^_`{|}~\""
+    for char in username:
+        if char in special_chars:
+            return False
+    return True
+
+def valid_username_restricted_names(username):
+    protected_names = ["admin", "root", "superuser", "api", "mongo", "system", "config", "local", "support", "help", "moderator", "mod", "staff", "test", "helper", "oplog.rs", "me", "login", "register", "staff"]
+
+    if username.lower() in protected_names:
         return False
     return True
 
@@ -197,6 +231,10 @@ def hash_password(password):
 @app.post("/login")
 def login(user: UserLogin, users=Depends(get_users_collection)):
     
+    # Check valid username again so that no query runs if username could potentially be harmful
+    if not valid_username_special_chars or not valid_username_restricted_names:
+        raise HTTPException(status_code=401, detail="Invalid username or password")
+
     db_user = users.find_one({"username": user.username})
 
     if not db_user: # Check if user with that name exists
