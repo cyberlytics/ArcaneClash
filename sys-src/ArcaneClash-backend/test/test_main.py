@@ -3,8 +3,10 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 import time
+from datetime import datetime, timedelta
 from jose import jwt
 from src.main import app, get_users_collection, verify_token, TOKEN_KEY, ALGORITHM
+from src.main import calculate_account_age_in_days
 from src.main import MAX_KILLS, MAX_DEATHS, MAX_PLAYTIME_MINS, ALLOWED_STATS_UPDATE_INTERVAL
 from src.main import BEST_N_PLAYERS
 
@@ -356,6 +358,49 @@ def test_me_route_not_working_with_refresh_token():
 
     res = client.get("/me", headers=header)
     assert res.status_code == 403
+
+def test_account_age_calculation_working():
+    # Create Date from five days ago
+    five_days_ago = datetime.now() - timedelta(days=5)
+    # Format to correct string
+    created_at_date = five_days_ago.strftime("%Y-%m-%d %H:%M:%S")
+
+    days = calculate_account_age_in_days(created_at_date)
+    assert days == 5
+
+def test_account_age_calculation_not_working():
+    # Invalid creation date format
+    created_at_date = "01.01.2025 13:45:21"
+
+    days = calculate_account_age_in_days(created_at_date)
+    # Default value is 0 
+    assert days == 0
+
+def test_account_age_route_working():
+    reset_mock_users()
+    res = client.post("/register",
+     json={
+        "username": "AccountAgeTestUser",
+        "password": "SafePa55word_123"
+    })
+    assert res.status_code == 200
+
+    res = client.post("/login",
+      json={
+        "username": "AccountAgeTestUser",
+        "password": "SafePa55word_123",
+        "remember_me": True
+    })
+    assert res.status_code == 200
+
+    data = res.json()
+    access_token = data["access_token"]
+    header = {"Authorization": f"Bearer {access_token}"}
+
+    res = client.get("/account_age", headers=header)
+    assert res.status_code == 200
+    data = res.json()
+    assert data.get("Account Age in Days") == 0
 
 def test_user_stats_after_creation():
     reset_mock_users()

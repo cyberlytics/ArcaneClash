@@ -43,7 +43,9 @@ app = FastAPI()
 # TODO Add Production Ip/Url to these allowed origins
 origins = [
     "http://localhost:3000",
-    "http://localhost:5500"
+    "http://localhost:5500",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:5500"
 ]
 
 # Enable CORS Access through the browser for our frontend
@@ -282,6 +284,37 @@ def return_logged_in_user(token = Depends(oauth2_scheme)):
         raise HTTPException(status_code=403, detail="Invalid token type for checking if logged in")
     return {"username" : username}
 
+@app.get("/account_age")
+def return_account_age(token = Depends(oauth2_scheme), users = Depends(get_users_collection)):
+    payload = verify_token(token.credentials)
+    username = payload.get("sub")
+    token_type = payload.get("type")
+
+    if token_type != "access":
+        raise HTTPException(status_code=403, detail="Invalid token type for requesting account age")
+    
+    user = users.find_one({"username": username})
+    if user: # Check if that user still exists in the database
+        created_at_date = user.get("created_at")
+        account_age = calculate_account_age_in_days(created_at_date)
+        return {"Account Age in Days": account_age}
+    
+    raise HTTPException(status_code=403, detail="User not found")
+
+# Works with a time format (YYYY-MM-dd HH:MM:ss)
+def calculate_account_age_in_days(created_at_date):
+    try:
+        # Convert Date and Time to Unix Timestamp
+        created_at_datetime= datetime.strptime(created_at_date, "%Y-%m-%d %H:%M:%S")
+        created_at_unix_timestamp = int(created_at_datetime.timestamp())
+        # Current Timestamp
+        now = int(time.time())
+        # Calculate how many full days have passed 
+        account_age_days = (now - created_at_unix_timestamp) // (60 * 60 * 24) # Days
+        return account_age_days
+    except ValueError: # Handle wrong datetime format
+        return 0
+
 @app.get("/user_stats")
 def return_user_stats(token = Depends(oauth2_scheme), users = Depends(get_users_collection)):
     payload = verify_token(token.credentials)
@@ -311,7 +344,7 @@ def update_user_stats(user_stats: UserStatUpdate, token = Depends(oauth2_scheme)
         raise HTTPException(status_code=403, detail="Can only update stats for user referenced in the token")
     # Sanity check of values to be updated
     if user_stats.kills > MAX_KILLS or user_stats.deaths > MAX_DEATHS or user_stats.playtime_mins > MAX_PLAYTIME_MINS:
-        raise HTTPException(status_code=403, detail="Request ")
+        raise HTTPException(status_code=403, detail="Denied unreasonably high update of stats")
     # Only accept request with given match result
     if user_stats.match_result not in ("win", "loss", "draw"):
         raise HTTPException(status_code=403, detail="Invalid match result")
