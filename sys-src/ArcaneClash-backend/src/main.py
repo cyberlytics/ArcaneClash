@@ -456,8 +456,11 @@ def calculate_best_players(users_collection):
         if not stats: # Skip user if stats don't exist
             continue 
         deaths = stats.get("deaths", 0)
-        kills = stats.get("kills", 0)   
-        kd_ratio = round(kills / deaths, 2)
+        kills = stats.get("kills", 0)
+        # Set default Kill/Death Ratio to number of kills user has 
+        kd_ratio = kills
+        if deaths != 0: # Only calculate kd if user has 1 or more deaths  
+            kd_ratio = round(kills / deaths, 2)
 
         players.append((username,
         {
