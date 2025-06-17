@@ -128,3 +128,37 @@
   text-align: center;
   
 }
+
+.player-stats{
+  right: 5%;
+  top: 50%;
+  position: fixed;
+  font-size: 1.2rem;
+  letter-spacing: 0.05em;
+  max-width: 35rem;
+  color: white;
+  z-index: 999;
+  border-collapse:collapse;
+  justify-content: center;
+  table-layout: fixed;
+  width:50%;
+  background-color: black;
+}
+
+.player-stats th{
+  border:0.1rem solid yellow;
+  color:yellow;
+  padding: 0.6rem;
+}
+
+.player-stats td{
+  border:0.1rem solid yellow;
+  padding: 0.6rem;
+  text-align: center;
+}
+
+.player-stats tr{
+  border:0.1rem solid yellow;
+  padding: 0.6rem;
+  text-align: center;
+}

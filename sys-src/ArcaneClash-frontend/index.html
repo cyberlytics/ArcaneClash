@@ -19,9 +19,8 @@
       <h1 data-aos="fade-down" data-aos-duration="1500" class="logo">Arcane Clash</h1>
       <nav>  
         <a data-aos="fade-down" data-aos-duration="1500" href="download.html">Download</a>
-        <a data-aos="fade-down" data-aos-duration="2000" href="#">Search</a>
-        <a data-aos="fade-down" data-aos-duration="2500" href="login.html">Login</a>
-        <a data-aos="fade-down" data-aos-duration="3000" href="#">Account</a>
+        <a data-aos="fade-down" data-aos-duration="2000" href="login.html">Login</a>
+        <a data-aos="fade-down" data-aos-duration="2500" href="register.html">Register</a>
     </nav>
     </header>
 
@@ -30,13 +29,13 @@
         <h1 data-aos="fade-zoom-in"
             data-aos-easing="ease-in-back"
             data-aos-delay="300"
-            data-aos-offset="0" data-aos-duration="2000">
+            data-aos-offset="0" data-aos-duration="2500">
             THE BEST<br>PLAYERS
         </h1>
         <table data-aos="fade-zoom-in"
            data-aos-easing="ease-in-back"
            data-aos-delay="300"
-           data-aos-offset="0" data-aos-duration="2500"
+           data-aos-offset="0" data-aos-duration="3000"
            class="description"
            onload="createTable()">
           <th>
@@ -47,17 +46,28 @@
           </th>
       </table>
       </div>
+      <div class="player-stats">
+        <table data-aos="fade-zoom-in"
+           data-aos-easing="ease-in-back"
+           data-aos-delay="300"
+           data-aos-offset="0" data-aos-duration="3000"
+           class="player-table"
+           onload="createTable2()">
+           <th>
+            Username
+          </th>
+          <th>
+            Kills
+          </th>
+          <th>
+            Deaths
+          </th>
+          <th>
+            Played Matches
+          </th>
+        </table>
+      </div>
     </main>
-
-    <!-- Optional: 3D Roboter 
-    <spline-viewer data-aos="fade-zoom-in"
-        data-aos-easing="ease-in-back"
-        data-aos-delay="300"
-        data-aos-offset="0" data-aos-duration="3000"
-        class="robot-3d"
-        url="https://prod.spline.design/xEfM-BAad-dEBjze/scene.splinecode">
-    </spline-viewer>
-    -->
   </div>
   
 
@@ -75,9 +85,9 @@
 <script>
   AOS.init();
 </script>
-<script src="index.js.js"></script>
+<script src="index.js"></script>
 <script>
-  window.onload(createTable());
+  window.onload = createTable();
 </script>
 </body>
 </html>
