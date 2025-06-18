@@ -12,9 +12,17 @@ from jose.exceptions import ExpiredSignatureError, JWTError
 import time
 
 load_dotenv()
-uri = os.getenv("MONGO_DB_URI")
-client = MongoClient(uri)
-db = client.get_database("arcaneclash")
+connection = "mongodb+srv://root:N3DSsnHZaBolpr4f@datenbanktest.mrcwt8g.mongodb.net/"
+client = MongoClient(connection)
+db = client.get_database("DatenbankTest")
+table = db.get_collection("players")
+app = FastAPI()
+
+TOKEN_KEY = "supersecret123456" 
+ALGORITHM = "HS256"
+
+ACCESS_TOKEN_DURATION = 5 * 60 # 5 Mins
+REFRESH_TOKEN_DURATION = 14 * 24 * 60 * 60 # 14 Days
 
 TOKEN_KEY = os.getenv("TOKEN_KEY")
 ALGORITHM = "HS256"
@@ -28,7 +36,8 @@ app = FastAPI()
 # TODO Add Production Ip/Url to these allowed origins
 origins = [
     "http://localhost:3000",
-    "http://localhost:5500"
+    "http://localhost:5500",
+    "http://localhost:8000"
 ]
 
 # Enable CORS Access through the browser for our frontend
@@ -42,6 +51,7 @@ app.add_middleware(
 
 # TODO 
 # Add IP based rate limiting for routes (especially register/login/refresh_access_token)
+
 # Collection is used as a dependency to mock it in testing
 def get_users_collection():
     return db["users"]
@@ -63,6 +73,9 @@ class UserLogin(BaseModel):
     username: str
     password: str
     remember_me: bool = True # Default
+
+class UserData(BaseModel):
+    username: str
 
 @app.post("/register")
 def create_user(user: UserCreate, users_collection = Depends(get_users_collection)):
@@ -123,12 +136,12 @@ def valid_username_length(username):
     return True
 
 def valid_password(password):
-    min_length = 12
+    min_length = 2
     max_length = 30
     length = len(password)
     if length < min_length or length > max_length:
         return False
-    
+    """
     # password can not contain space
     space = " "
     if space in password:
@@ -150,7 +163,7 @@ def valid_password(password):
             
     if not special_character or not contains_digit or not contains_capital_letter:
         return False
-    
+    """
     return True
 
 def hash_password(password):
@@ -250,6 +263,22 @@ def return_logged_in_user(token = Depends(oauth2_scheme)):
     if token_type != "access":
         raise HTTPException(status_code=403, detail="Invalid token type for checking if logged in")
     return {"username" : username}
+
+@app.get("/getalldata")
+def getData( users_collection = Depends(get_users_collection)):
+    users_cursor = users_collection.find({})
+    users_list = [
+    {"username": user.get("username"), "kills": user.get("kills", 0)}
+    for user in users_cursor
+    ]   
+    return users_list
+
+@app.post("/getmydata")
+def getMyData( user : UserData, users_collection = Depends(get_users_collection)):
+    users_cursor = users_collection.find_one({"username": user.username})
+    if users_cursor:
+        users_cursor["_id"] = str(users_cursor["_id"])
+    return users_cursor
 
 # TODO
 # Security questions

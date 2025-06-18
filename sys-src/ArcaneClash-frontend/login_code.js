@@ -1,9 +1,9 @@
  let username = document.getElementById("username_box");
- let password = document.getElementById("password_box");
+ let password = document.getElementById("password");
  let createToken = document.getElementById("check_box").checked;
  console.log( document.getElementById("check_box").checked)
  async function sendLogin(){
-    const response = await fetch("http://localhost:8000/login", {
+    const response = await fetch("http://192.168.2.195:8000/login", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

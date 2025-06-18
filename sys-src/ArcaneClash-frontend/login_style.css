@@ -3,7 +3,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Arial', sans-serif;
+    font-family: 'Cinzel', serif;/*'Cinzel', serif ; 'Arial', sans-serif*/
 }
 
 .spline-background {
@@ -75,6 +75,7 @@ h2{
 }
 
 .input-box{
+    font-family: Arial, sans-serif;
     position: relative;
     width: 310px;
     margin: 30px 0;
