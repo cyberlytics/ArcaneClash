@@ -122,7 +122,6 @@ yarn.lock         text -diff
 browserslist      text
 Makefile          text
 makefile          text
-# Fixes syntax highlighting on GitHub to allow comments
 tsconfig.json     linguist-language=JSON-with-Comments
 
 # Heroku
@@ -145,11 +144,7 @@ Procfile          text
 *.png             binary
 *.psb             binary
 *.psd             binary
-# SVG treated as an asset (binary) by default.
 *.svg             text
-# If you want to treat it as binary,
-# use the following line instead.
-# *.svg           binary
 *.svgz            binary
 *.tif             binary
 *.tiff            binary
@@ -203,7 +198,6 @@ Procfile          text
 # Executables
 *.exe             binary
 *.pyc             binary
-# Prevents massive diffs caused by vendored, minified files
 **/.yarn/releases/**   binary
 **/.yarn/plugins/**    binary
 
@@ -215,3 +209,6 @@ Procfile          text
 
 # Prevents massive diffs from built files
 dist/*            binary
+
+# Extra rule from Godot_Map_Tilemap branch
+* text=auto eol=lf
