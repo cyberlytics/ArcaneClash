@@ -12,17 +12,9 @@ from jose.exceptions import ExpiredSignatureError, JWTError
 import time
 
 load_dotenv()
-connection = "mongodb+srv://root:N3DSsnHZaBolpr4f@datenbanktest.mrcwt8g.mongodb.net/"
-client = MongoClient(connection)
-db = client.get_database("DatenbankTest")
-table = db.get_collection("players")
-app = FastAPI()
-
-TOKEN_KEY = "supersecret123456" 
-ALGORITHM = "HS256"
-
-ACCESS_TOKEN_DURATION = 5 * 60 # 5 Mins
-REFRESH_TOKEN_DURATION = 14 * 24 * 60 * 60 # 14 Days
+uri = os.getenv("MONGO_DB_URI")
+client = MongoClient(uri)
+db = client.get_database("arcaneclash")
 
 TOKEN_KEY = os.getenv("TOKEN_KEY")
 ALGORITHM = "HS256"
@@ -204,7 +196,7 @@ def valid_password(password):
     length = len(password)
     if length < min_length or length > max_length:
         return False
-    """
+
     # password can not contain space
     space = " "
     if space in password:
@@ -226,7 +218,6 @@ def valid_password(password):
             
     if not special_character or not contains_digit or not contains_capital_letter:
         return False
-    """
     return True
 
 def hash_password(password):
