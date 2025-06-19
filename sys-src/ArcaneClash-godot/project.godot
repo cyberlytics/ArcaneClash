@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Arcane Clash"
-run/main_scene="uid://dv034dbu4fup6"
+run/main_scene="uid://dxlfu540crbhf"
 config/features=PackedStringArray("4.4", "Forward Plus")
 config/icon="res://icon.svg"
 

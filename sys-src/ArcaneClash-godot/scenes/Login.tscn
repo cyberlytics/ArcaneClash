@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3 uid="uid://dxlfu540crbhf"]
 
-[ext_resource type="Texture2D" uid="uid://tbhe76srkx4x" path="res://assets/Login/silhouette-wizard-casting-magic-purple-background_14117-705343.jpg" id="1_6uxbt"]
-[ext_resource type="Script" uid="uid://d1hk086gsbh0k" path="res://scripts/login.gd" id="1_uo606"]
-[ext_resource type="Script" uid="uid://pfuhcacx61qv" path="res://scripts/Global.gd" id="3_8amdc"]
+[ext_resource type="Texture2D" uid="uid://ccbi18lsjpq8g" path="res://assets/Login/silhouette-wizard-casting-magic-purple-background_14117-705343.jpg" id="1_6uxbt"]
+[ext_resource type="Script" uid="uid://cvlyac27t50rn" path="res://scripts/login.gd" id="1_uo606"]
+[ext_resource type="Script" uid="uid://clxc71drn2hy" path="res://scripts/Global.gd" id="3_8amdc"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uo606"]
 bg_color = Color(0, 0, 0, 1)
@@ -86,5 +86,5 @@ script = ExtResource("3_8amdc")
 [node name="LoginRequest" type="HTTPRequest" parent="."]
 
 [connection signal="pressed" from="VBoxContainer/Button" to="." method="_on_button_pressed"]
-[connection signal="pressed" from="VBoxContainer/Guest" to="." method="_on_guest_pressed"]
 [connection signal="pressed" from="VBoxContainer/Guest" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/Guest" to="." method="_on_guest_pressed"]
