@@ -53,6 +53,7 @@ section{
     width: 100%;
     height: 70vh;
     background-size:cover ;
+    padding-top:10%;
 }
 
 .register-box{
@@ -183,6 +184,9 @@ h2{
     transform: scale(0.6); /* oder kleiner, z.B. 0.5 */
     transform-origin: center;
 }
+#username-icon.valid{
+    color: greenyellow;
+}
 #lock-icon.valid{
     color: greenyellow;
 }
@@ -213,6 +217,11 @@ h2{
   opacity: 1;
   pointer-events: auto;
 }
+
+#lock-icon, #lock-icon-repeated{
+    cursor: pointer;
+}
+
 #password-rules {
     background-color: white;
     width: 100%;
