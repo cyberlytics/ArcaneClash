@@ -298,7 +298,7 @@ def verify_token(token):
 # FastAPI implemented way to ensure client sends a valid length token with the prefix "Bearer"
 oauth2_scheme = HTTPBearer()
 
-@app.get("/refresh_access_token")
+@app.post("/refresh_access_token")
 def refresh_access_token(refresh_token = Depends(oauth2_scheme)):
     # Errors (invalid/expired) are handled by the verify_token(token) method
     payload = verify_token(refresh_token.credentials)
