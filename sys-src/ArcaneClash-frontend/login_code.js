@@ -1,8 +1,3 @@
- let username = document.getElementById("username_box");
- let password = document.getElementById("password");
- let createToken = document.getElementById("check_box").checked;
- console.log( document.getElementById("check_box").checked)
-
 const loginButton = document.getElementById("login_button");
 const backendURL = 'http://127.0.0.1:8000';
 
@@ -38,6 +33,9 @@ function hidePopup(){
 }
 
  async function sendLogin(){
+  // get remember_me value when login and not when script is loaded
+  let createToken = document.getElementById("check_box").checked;
+  console.log( document.getElementById("check_box").checked)
 
   // get sanitized values
   const usernameValue = getSanitizedElementInput("username_box");
@@ -75,6 +73,7 @@ function hidePopup(){
           localStorage.setItem("refresh_token", data.refresh_token);
         }
     }
+    hidePopup();
   } catch (err) {
       showPopup("Server not available");
   }
