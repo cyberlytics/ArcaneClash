@@ -1,35 +1,26 @@
+import { isUserLoggedIn, logout } from "./auth.js";
 const backendURL = 'http://127.0.0.1:8000';
 const bestPlayersCacheUpdateInterval = 10 * 60 * 1000; // 10 Minutes
 
-async function fetchUserData() {
-  // TODO Check if user is logged in --> display Login/Logout Nav
-  const token = localStorage.getItem("token");
-  console.log("Hello")
-  if (!token) {
-    // no token, redirect to login
-    // window.location.href = "./login.html";
-    return;
-  }
-  
-  try {
-    const response = await fetch(`${backendURL}/me`, {
-      method: "GET",
-      headers: {
-        "Authorization": `Bearer ${token}`
-      }
+function setLoginOrLogoutNavBar() {
+  const loginLogout = document.getElementById("login-logout");
+  if(isUserLoggedIn()){
+    loginLogout.textContent = "Logout";
+    loginLogout.href = "#";
+
+    // Configure log out action
+    loginLogout.addEventListener("click", (e) => {
+      e.preventDefault();
+      // TODO add confirmation/pop up with successful logout
+      logout();
+      // Refresh window 
+      window.location.href = "index.html";
     });
 
-    if (response.ok) {
-      const userData = await response.json();
-      console.log("User data:", userData);
-      createTable2(userData.username);
-      // Update the page with userData here
-    } else {
-      console.error("Failed to fetch user data");
-      // Possibly redirect to login
-    }
-  } catch (err) {
-    console.error("Network error", err);
+  }
+  else{
+    loginLogout.textContent = "Login";
+    loginLogout.href = "login.html";
   }
   
 }
@@ -123,9 +114,8 @@ async function createBestPlayerTable(){
     // Increment rank by one for every user
     rank++;
   }
-  fetchUserData();
 }
-document.addEventListener("DOMContentLoaded", function () {
-  createBestPlayerTable();
-  fetchUserData();
+document.addEventListener("DOMContentLoaded", async function () {
+  setLoginOrLogoutNavBar();
+  await createBestPlayerTable();
 });

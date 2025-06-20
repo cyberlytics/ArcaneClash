@@ -1,4 +1,4 @@
-import { checkIfUserLoggedIn, getUsername } from './auth.js'
+import { checkIfUserHasValidToken, getUsername } from './auth.js'
 const backendURL = 'http://127.0.0.1:8000';
 
 async function setWelcomeHeaderAndFillStats() {
@@ -6,12 +6,12 @@ async function setWelcomeHeaderAndFillStats() {
     const welcomeText = document.getElementById("welcome-text");
     const loginLink = document.getElementById("login-link");
   
-    const userLoggedIn = await checkIfUserLoggedIn();
+    const userLoggedIn = await checkIfUserHasValidToken();
     if (userLoggedIn){
         // show welcome text
         const userName = getUsername();
         userHeader.textContent = `Welcome , ${userName}!`;
-        welcomeText.style.display ="inline";
+        welcomeText.style.opacity = "1";
         // fill table with user stats
         // Are user stats in local Storage?
         if (checkDataInCache()){
@@ -118,12 +118,12 @@ function fillList(kills, deaths, wins, playtime, ratio, lastPlayedAt){
     
     let playtimeStr = "";
     if (playtime > 60){
-      playtime = `${(Math.floor(playtime / 60))} h ${(Math.floor(playtime % 60))} min`;
+      playtimeStr = `${(Math.floor(playtime / 60))} h ${(Math.floor(playtime % 60))} min`;
     }
     else{
-      playtime = `${(playtime)} min`;
+      playtimeStr = `${(playtime)} min`;
     }
-    document.getElementById("playtime-value").textContent = space + playtime;
+    document.getElementById("playtime-value").textContent = space + playtimeStr;
     document.getElementById("kd-value").textContent = space + ratio;
     document.getElementById("last-played-at-value").textContent = space + lastPlayedAt;
     // show list
