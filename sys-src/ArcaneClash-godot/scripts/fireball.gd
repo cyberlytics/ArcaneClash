@@ -23,7 +23,7 @@ func _on_body_entered(body):
 	if body is CharacterBody2D and body.name.begins_with("Player_"):
 		var hit_id = int(body.name.split("_")[1])
 		if hit_id != owner_id:
-			# Statt sofortiger Tod: Damage verursachen
+			# Damage
 			body.take_damage()
 			rpc("remote_player_damage", hit_id)
 			queue_free()

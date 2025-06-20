@@ -21,22 +21,28 @@ var player_id:  int  = -1
 @onready var world_root = get_tree().get_current_scene()
 
 func _ready():
-	# Player ID aus dem Node-Namen extrahieren
 	if name.begins_with("Player_"):
 		player_id = int(name.split("_")[1])
 	
-	# Label Setup
+	print("Player._ready(): ID=", player_id, ", Authority=", get_multiplayer_authority())
+	
+	# Label
 	setup_name_label()
-	setup_health_label()  # NEU
+	setup_health_label()
+	
+	await get_tree().process_frame
 	update_name_display()
-	update_health_display()  # NEU
+	update_health_display()
+	
+	if not fireball_scene:
+		fireball_scene = preload("res://scenes/Fireball.tscn")
 
 func setup_name_label():
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	
-	# Große Schrift
-	var font_size = 67
+	# Schrift
+	var font_size = 87
 	name_label.add_theme_font_size_override("font_size", font_size)
 	
 	# Styling
@@ -48,15 +54,13 @@ func setup_name_label():
 	name_label.add_theme_constant_override("outline_size", 3)
 
 func setup_health_label():
-	# Health Label unter dem Namen positionieren
+	# Health Label
 	health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	health_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	
-	# Kleinere Schrift als Name
-	var font_size = 32
+	var font_size = 48
 	health_label.add_theme_font_size_override("font_size", font_size)
 	
-	# Rote Farbe für Health
 	health_label.add_theme_color_override("font_color", Color.RED)
 	health_label.add_theme_color_override("font_shadow_color", Color.BLACK)
 	health_label.add_theme_constant_override("shadow_offset_x", 2)
@@ -68,12 +72,13 @@ func update_name_display():
 	if player_id != -1:
 		var player_name = PlayerNameManager.get_player_name(player_id)
 		name_label.text = player_name
+		print("Player", player_id, "name updated to:", player_name)
 		rpc("remote_update_name", player_name)
 
 func update_health_display():
 	if player_id != -1:
 		var health = PlayerNameManager.get_player_health(player_id)
-		var health_text = "♥".repeat(health)  # Herz-Symbole für Leben
+		var health_text = "♥".repeat(health)
 		health_label.text = health_text
 		rpc("remote_update_health", health_text)
 
@@ -85,11 +90,9 @@ func take_damage():
 		if remaining_health <= 0:
 			die_and_respawn()
 		else:
-			# Kurzer Damage-Effekt
 			show_damage_effect()
 
 func show_damage_effect():
-	# Kurz rot blinken
 	sprite.modulate = Color.RED
 	await get_tree().create_timer(0.2).timeout
 	sprite.modulate = Color.WHITE
@@ -215,12 +218,19 @@ func die_and_respawn():
 	visible = false
 	set_physics_process(false)
 	await get_tree().create_timer(1.0).timeout
-	global_position = Vector2(100, 100)
-	velocity        = Vector2.ZERO
+	
+	var game_node = get_tree().get_current_scene()
+	if game_node.has_method("get_spawn_position"):
+		var spawn_index = 1 if player_id == 1 else 2
+		global_position = game_node.get_spawn_position(spawn_index)
+	else:
+		global_position = Vector2(100, 100)  # Fallback
+	
+	velocity = Vector2.ZERO
 	
 	# Health zurücksetzen nach Respawn
 	PlayerNameManager.reset_player_health(player_id)
 	update_health_display()
 	
-	visible         = true
+	visible = true
 	set_physics_process(true)
