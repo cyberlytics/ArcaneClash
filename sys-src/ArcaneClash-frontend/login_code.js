@@ -65,7 +65,8 @@ function hidePopup(){
       
     }else{
         let data = await response.json();
-        localStorage.setItem("token", data.access_token);
+        localStorage.setItem("username", usernameValue);
+        localStorage.setItem("access_token", data.access_token);
         window.location.href = "index.html";
 
         // if remember_me true
