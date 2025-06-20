@@ -1,4 +1,4 @@
-import { isUserLoggedIn, logout } from "./auth.js";
+import { isUserLoggedIn, clearUserLocalStorage } from "./auth.js";
 const backendURL = 'http://127.0.0.1:8000';
 const bestPlayersCacheUpdateInterval = 10 * 60 * 1000; // 10 Minutes
 
@@ -12,7 +12,7 @@ function setLoginOrLogoutNavBar() {
     loginLogout.addEventListener("click", (e) => {
       e.preventDefault();
       // TODO add confirmation/pop up with successful logout
-      logout();
+      clearUserLocalStorage();
       // Refresh window 
       window.location.href = "index.html";
     });

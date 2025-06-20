@@ -107,7 +107,7 @@ function hasTokenExpired(token){
 }
 
 // Clears token(s) and user specific elements from local Storage
-export function logout(){
+export function clearUserLocalStorage(){
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
     localStorage.removeItem("username");
