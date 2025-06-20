@@ -2,29 +2,82 @@
  let password = document.getElementById("password");
  let createToken = document.getElementById("check_box").checked;
  console.log( document.getElementById("check_box").checked)
+
+const loginButton = document.getElementById("login_button");
+const backendURL = 'http://127.0.0.1:8000';
+
+if (loginButton){
+  loginButton.addEventListener('click', async () =>{
+    await sendLogin();
+  })
+}
+// Return the cleaned user input to avoid malicious XSS attacks if later inserted in HTML
+function getSanitizedElementInput(elementId){
+    const input = document.getElementById(elementId).value;
+    if(!input){
+        return '';
+    }
+    return DOMPurify.sanitize(input);
+}
+function showPopup(message){
+    const popup = document.getElementById('server-feedback');
+    if (!popup){
+        return;
+    }
+    popup.textContent = message;
+    popup.classList.remove('hidden');
+    popup.classList.add('visible');
+}
+function hidePopup(){
+    const popup = document.getElementById('server-feedback');
+    if (!popup){
+        return;
+    }
+    popup.classList.remove('visible');
+    popup.classList.add('hidden');
+}
+
  async function sendLogin(){
-    const response = await fetch("http://192.168.2.195:8000/login", {
+
+  // get sanitized values
+  const usernameValue = getSanitizedElementInput("username_box");
+  const passwordValue = getSanitizedElementInput("password");
+
+  if (!usernameValue || !passwordValue){
+    showPopup("Username or Password can not be empty");
+    return;
+  }
+  try{
+    const response = await fetch(`${backendURL}/login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        username: username.value,
-        password: password.value,
+        username: usernameValue,
+        password: passwordValue,
         remember_me: createToken
       })
     });
-    if(response.ok){
-        let data = await response.json()
-        localStorage.setItem("token", data.access_token);
-        window.location.href = "index.html"
-        
 
+    if (!response.ok){
+      const data = await response.json();
+      showPopup(data.detail);
+      return;
+      
+    }else{
+        let data = await response.json();
+        localStorage.setItem("token", data.access_token);
+        window.location.href = "index.html";
+
+        // if remember_me true
+        if(data.refresh_token){
+          localStorage.setItem("refresh_token", data.refresh_token);
+        }
     }
-    else{
-        console.log("Something went wrong")
-        alert("Something went wrong please try again");
-    }
+  } catch (err) {
+      showPopup("Server not available");
+  }
 }
 function changeIcon(){
     const passwordInput = document.getElementById("password");
