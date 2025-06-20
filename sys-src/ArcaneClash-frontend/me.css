@@ -103,11 +103,11 @@
 .list{
     display: flex;
     padding-bottom: 3rem;
-    justify-content: center;
+    justify-content: left;
 }
 .user-data-list {
     list-style: none;
-    width: 50%;
+    width: 60%;
     padding: 2rem;
     background: rgba(29, 28, 28, 0.6);
     border-radius: 1rem;

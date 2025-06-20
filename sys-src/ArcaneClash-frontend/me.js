@@ -1,61 +1,48 @@
+import { checkIfUserLoggedIn, getUsername } from './auth.js'
 const backendURL = 'http://127.0.0.1:8000';
 
-async function fetchUserData() {
+async function setWelcomeHeaderAndFillStats() {
     const userHeader = document.getElementById("username-header");
     const welcomeText = document.getElementById("welcome-text");
     const loginLink = document.getElementById("login-link");
   
-    const token = localStorage.getItem("token");
-    if (!token) {
-        // no token 
-        window.location.href = "./login.html";
-        return;
-    }
+    const userLoggedIn = await checkIfUserLoggedIn();
+    if (userLoggedIn){
+        // show welcome text
+        const userName = getUsername();
+        userHeader.textContent = `Welcome , ${userName}!`;
+        welcomeText.style.display ="inline";
+        // fill table with user stats
+        // Are user stats in local Storage?
+        if (checkDataInCache()){
+            // Retrieve data and set the list
+            getDataFromCache();
 
-    try {
-        const response = await fetch(`${backendURL}/me`, {
-        method: "GET",
-        headers: {
-            "Authorization": `Bearer ${token}`
-        }
-        });
-        if (response.ok) {
-        const userData = await response.json();
-
-        const userName = userData.username;
-        // update header with username
-
-        if (userHeader){
-            // show welcome text
-            userHeader.textContent = `Welcome , ${userName}!`;
-            welcomeText.style.display ="inline";
-            
-            // fill table with user stats
-        }
-        } else {
-            if (userHeader){
-            userHeader.textContent = "Please sign in to view your account data";
-            // show link to login page
-            loginLink.style.display ="inline";
+        } else{ // Cache is empty
+            // Fetch users stats
+            await getMyData(); 
+            // Are user stats in local Storage?
+             if (checkDataInCache()){ 
+                // Retrieve data and set the list
+                getDataFromCache();
             }
         }
-    } catch (err) {
+    } else {
         if (userHeader){
-            userHeader.textContent = "Please sign in to view your account data";
-            // show link to login page
-            loginLink.style.display ="inline";
+        userHeader.textContent = "Please sign in to view your account data";
+        // show link to login page
+        loginLink.style.display ="inline";
         }
     }
 }
-async function getMyData(username){
+
+async function getMyData(){
+    const accessToken = localStorage.getItem("access_token");
     const response = await fetch(`${backendURL}/user_stats`, {
-    method: "POST",
+    method: "GET",
     headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      username: username,
-    })
+        "Authorization": `Bearer ${accessToken}`
+    }
   });
 
   if (response.ok) {
@@ -66,6 +53,7 @@ async function getMyData(username){
         const deaths = userData.deaths;
         const wins = userData.wins;
         const playtime = userData.playtime_mins;
+        const lastPlayedAt = userData.last_played_at;
         let ratio;
         
         // K/D ratio
@@ -77,7 +65,7 @@ async function getMyData(username){
         }
         // store users tats in LocalStorage to reduce backend load
 
-        const cacheUserData = [kills, deaths, wins, playtime, ratio];
+        const cacheUserData = [kills, deaths, wins, playtime, ratio, lastPlayedAt];
         // save data array as string
         localStorage.setItem("cacheUserData", JSON.stringify(cacheUserData));
         // save current timestamp 
@@ -97,10 +85,10 @@ function checkDataInCache(){
     const maxTime = 5 * 60 * 1000;
     const timestamp = Number(localStorage.getItem("userDataTimestamp"));
     if ((Date.now() - timestamp) > maxTime){
-        return false
+        return false;
     }
     // cache is valid
-    return true
+    return true;
 }
 
 function getDataFromCache(){
@@ -109,27 +97,39 @@ function getDataFromCache(){
     if (cacheJSON){
         const dataArray = JSON.parse(cacheJSON);
         if(!dataArray){
-            return
+            return;
         }
         const kills = dataArray[0];
         const deaths = dataArray[1];
         const wins = dataArray[2];
         const playtime = dataArray[3];
         const ratio = dataArray[4];
+        const lastPlayedAt = dataArray[5];
 
-        fillList(kills, deaths, wins, playtime, ratio);
+        fillList(kills, deaths, wins, playtime, ratio, lastPlayedAt);
     } 
 }
 
-function fillList(kills, deaths, wins, playtime, ratio){
+function fillList(kills, deaths, wins, playtime, ratio, lastPlayedAt){
     let space = " ";
     document.getElementById("kills-value").textContent = space + kills;
     document.getElementById("deaths-value").textContent = space + deaths;
     document.getElementById("wins-value").textContent = space + wins;
+    
+    let playtimeStr = "";
+    if (playtime > 60){
+      playtime = `${(Math.floor(playtime / 60))} h ${(Math.floor(playtime % 60))} min`;
+    }
+    else{
+      playtime = `${(playtime)} min`;
+    }
     document.getElementById("playtime-value").textContent = space + playtime;
     document.getElementById("kd-value").textContent = space + ratio;
+    document.getElementById("last-played-at-value").textContent = space + lastPlayedAt;
     // show list
+    document.getElementById("userdata").style.display = "block";
 }
 
-
-fetchUserData();
+document.addEventListener("DOMContentLoaded", async function () {
+    await setWelcomeHeaderAndFillStats();
+});
