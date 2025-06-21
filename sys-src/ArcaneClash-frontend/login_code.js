@@ -1,3 +1,5 @@
+import { clearUserLocalStorage } from "./auth.js";
+
 const loginButton = document.getElementById("login_button");
 const backendURL = 'http://127.0.0.1:8000';
 
@@ -65,6 +67,10 @@ function hidePopup(){
       
     }else{
         let data = await response.json();
+
+        // clear local Storage before new login
+        clearUserLocalStorage();
+
         localStorage.setItem("username", usernameValue);
         localStorage.setItem("access_token", data.access_token);
         window.location.href = "index.html";

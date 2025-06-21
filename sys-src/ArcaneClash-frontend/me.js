@@ -1,37 +1,63 @@
-import { checkIfUserHasValidToken, getUsername } from './auth.js'
+import { checkIfUserHasValidToken, getUsername , isUserLoggedIn} from './auth.js'
 const backendURL = 'http://127.0.0.1:8000';
 
 async function setWelcomeHeaderAndFillStats() {
     const userHeader = document.getElementById("username-header");
     const welcomeText = document.getElementById("welcome-text");
     const loginLink = document.getElementById("login-link");
-  
-    const userLoggedIn = await checkIfUserHasValidToken();
-    if (userLoggedIn){
+
+    // check if user is logged in with estimated function to reduce server load
+    const checkEstimateUserIsLoggedIn = isUserLoggedIn();
+
+    if (checkEstimateUserIsLoggedIn){
         // show welcome text
         const userName = getUsername();
-        userHeader.textContent = `Welcome , ${userName}!`;
+        userHeader.textContent = `Welcome, ${userName}!`;
         welcomeText.style.opacity = "1";
-        // fill table with user stats
-        // Are user stats in local Storage?
-        if (checkDataInCache()){
-            // Retrieve data and set the list
-            getDataFromCache();
 
-        } else{ // Cache is empty
+        // Are user stats in cache 
+        if(checkDataInCache()){
+            // retrieve data and set the list
+            getDataFromCache();
+        } else{
+            // cache is emty 
             // Fetch users stats
             await getMyData(); 
             // Are user stats in local Storage?
-             if (checkDataInCache()){ 
+            if (checkDataInCache()){ 
                 // Retrieve data and set the list
                 getDataFromCache();
             }
         }
     } else {
-        if (userHeader){
-        userHeader.textContent = "Please sign in to view your account data";
-        // show link to login page
-        loginLink.style.display ="inline";
+        // checks with backend if user is really logged in 
+        const userLoggedIn = await checkIfUserHasValidToken();
+        if (userLoggedIn){
+            // show welcome text
+            const userName = getUsername();
+            userHeader.textContent = `Welcome , ${userName}!`;
+            welcomeText.style.opacity = "1";
+            // fill table with user stats
+            // Are user stats in local Storage?
+            if (checkDataInCache()){
+                // Retrieve data and set the list
+                getDataFromCache();
+
+            }else{ 
+                // Cache is empty
+                // Fetch users stats
+                await getMyData(); 
+                // Are user stats in local Storage?
+                if (checkDataInCache()){ 
+                    // Retrieve data and set the list
+                    getDataFromCache();
+                }
+            }
+        } else {
+            // user is not logged in 
+            userHeader.textContent = "Please sign in to view your account data";
+            // show link to login page
+            loginLink.style.display ="inline"; 
         }
     }
 }
