@@ -1,12 +1,13 @@
 import { clearUserLocalStorage } from "./auth.js";
 
 const loginButton = document.getElementById("login_button");
+const toggleButton = document.getElementById("toggle-button");
 const backendURL = 'http://127.0.0.1:8000';
 
 if (loginButton){
   loginButton.addEventListener('click', async () =>{
     await sendLogin();
-  })
+  });
 }
 // Return the cleaned user input to avoid malicious XSS attacks if later inserted in HTML
 function getSanitizedElementInput(elementId){
@@ -98,5 +99,9 @@ function changeIcon(){
         icon2.style.display = "none";
         icon.style.display = "inline";
     }
-
+}
+if(toggleButton){
+  toggleButton.addEventListener("click", () =>{
+    changeIcon();
+  });
 }

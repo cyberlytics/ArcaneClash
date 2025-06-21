@@ -124,10 +124,16 @@ h2{
     font-size: 1.2em;
     line-height: 57px;
     cursor: pointer;
+
+    background:transparent;
+    border:none;
+    padding: 0;
+    width: auto;
+    height: auto;
 }
 
 #invisible {
-    display: allow;
+    display: inline;
 }
 
 #visible{
