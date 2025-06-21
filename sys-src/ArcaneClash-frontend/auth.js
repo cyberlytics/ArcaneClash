@@ -113,6 +113,8 @@ export function clearUserLocalStorage(){
     localStorage.removeItem("username");
     localStorage.removeItem("cacheUserData");
     localStorage.removeItem("userDataTimestamp");
+    localStorage.removeItem("accountAgeInDays");
+    localStorage.removeItem("accountAgeTimestamp");
 }
 
 export function getUsername() {

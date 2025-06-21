@@ -103,7 +103,7 @@
 .list{
     display: flex;
     padding-bottom: 3rem;
-    justify-content: left;
+    justify-content: center;
 }
 .user-data-list {
     list-style: none;
