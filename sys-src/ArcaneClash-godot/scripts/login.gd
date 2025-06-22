@@ -5,6 +5,20 @@ extends Control
 @onready var password = $VBoxContainer/Password
 
 var loading_label: Label
+var progress_timer: Timer
+
+# Parallel Threading
+var resources_to_load = [
+	"res://scenes/player.tscn",
+	"res://scenes/Fireball.tscn", 
+	"res://scenes/level.tscn",
+	"res://scenes/game.tscn"
+]
+
+var loaded_resources = {}
+var loading_status = {}  
+var is_loading = false
+var loading_complete = false
 
 func _ready():
 	# wenn Server, überspring Login
@@ -20,24 +34,156 @@ func _ready():
 	if http_request:
 		http_request.request_completed.connect(_on_request_completed)
 	
-	# preloading
-	_preload_game_assets()
+	# parallel threading
+	_preload_game_assets_parallel()
 
-func _preload_game_assets():
-	print("Lade Spiel-Assets vor...")
+func _preload_game_assets_parallel():
+	print("Starte paralleles Laden der Spiel-Assets...")
+	is_loading = true
+	loading_complete = false
 	
-	var _player_scene = preload("res://scenes/player.tscn")
-	var _fireball_scene = preload("res://scenes/Fireball.tscn")
-	var _level_scene = preload("res://scenes/level.tscn")
-	var _game_scene = preload("res://scenes/game.tscn")
+	# Lade
+	_show_loading_bottom_left("Lade Spiel-Assets... 0%")
 	
-	print("Spiel-Assets erfolgreich vorgeladen!")
+	for resource_path in resources_to_load:
+		loading_status[resource_path] = {
+			"loaded": false,
+			"progress": 0.0,
+			"exists": ResourceLoader.exists(resource_path)
+		}
+	
+	for resource_path in resources_to_load:
+		if ResourceLoader.exists(resource_path):
+			print("Starte paralleles Loading für: ", resource_path)
+			ResourceLoader.load_threaded_request(resource_path, "", true)  # use_sub_threads = true
+		else:
+			print("WARNUNG: Datei existiert nicht: ", resource_path)
+			loading_status[resource_path]["loaded"] = true
+			loading_status[resource_path]["progress"] = 1.0
+	
+	_monitor_parallel_loading()
+
+func _monitor_parallel_loading():
+	progress_timer = Timer.new()
+	progress_timer.wait_time = 0.05 
+	progress_timer.timeout.connect(_check_parallel_progress)
+	progress_timer.one_shot = false
+	add_child(progress_timer)
+	progress_timer.start()
+
+func _check_parallel_progress():
+	if loading_complete:
+		return
+	
+	var total_progress = 0.0
+	var completed_count = 0
+	var failed_count = 0
+	
+	for resource_path in resources_to_load:
+		var status_info = loading_status[resource_path]
+		
+		if not status_info["exists"]:
+			completed_count += 1
+			failed_count += 1
+			total_progress += 1.0
+			continue
+		
+		if status_info["loaded"]:
+			completed_count += 1
+			total_progress += 1.0
+			continue
+		
+		var progress_array = []
+		var status = ResourceLoader.load_threaded_get_status(resource_path, progress_array)
+		
+		match status:
+			ResourceLoader.THREAD_LOAD_LOADED:
+				status_info["loaded"] = true
+				status_info["progress"] = 1.0
+				completed_count += 1
+				total_progress += 1.0
+				
+				if not loaded_resources.has(resource_path):
+					loaded_resources[resource_path] = ResourceLoader.load_threaded_get(resource_path)
+					print("✓ Parallel geladen: ", resource_path)
+			
+			ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				if progress_array.size() > 0:
+					status_info["progress"] = progress_array[0]
+					total_progress += progress_array[0]
+				else:
+					total_progress += 0.1 
+			
+			ResourceLoader.THREAD_LOAD_FAILED:
+				print("✗ Parallel-Loading fehlgeschlagen: ", resource_path)
+				status_info["loaded"] = true
+				status_info["progress"] = 1.0
+				completed_count += 1
+				failed_count += 1
+				total_progress += 1.0
+			
+			ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+				print("✗ Ungültige Ressource: ", resource_path)
+				status_info["loaded"] = true
+				status_info["progress"] = 1.0
+				completed_count += 1
+				failed_count += 1
+				total_progress += 1.0
+	
+	var overall_progress = (total_progress / resources_to_load.size()) * 100
+	
+	if loading_label and is_instance_valid(loading_label):
+		loading_label.text = "Lade Spiel-Assets... " + str(int(overall_progress)) + "%"
+	
+	if completed_count >= resources_to_load.size() and not loading_complete:
+		loading_complete = true
+		_on_parallel_loading_complete(failed_count)
+
+func _on_parallel_loading_complete(failed_count: int):
+	print("Paralleles Asset-Laden abgeschlossen!")
+	print("Erfolgreich geladen: ", loaded_resources.size())
+	print("Fehlgeschlagen: ", failed_count)
+	 	
+	if progress_timer and is_instance_valid(progress_timer):
+		progress_timer.stop()
+		progress_timer.queue_free()
+		progress_timer = null
+	
+	is_loading = false
+	
+	if failed_count == 0:
+		if loading_label and is_instance_valid(loading_label):
+			loading_label.text = "Assets geladen! Bereit zum Spielen."
+	else:
+		if loading_label and is_instance_valid(loading_label):
+			loading_label.text = "Assets geladen (" + str(failed_count) + " Fehler)."
+	
+	await get_tree().create_timer(1.5).timeout
+	_hide_loading()
+
+func _show_loading_bottom_left(text: String):
+	if loading_label and is_instance_valid(loading_label):
+		loading_label.queue_free()
+	
+	loading_label = Label.new()
+	loading_label.text = text
+	
+	# Position unten links (20px vom Rand)
+	loading_label.position = Vector2(20, get_viewport().size.y - 40)
+	
+	# Style the label to make it more visible
+	loading_label.add_theme_font_size_override("font_size", 16)
+	loading_label.add_theme_color_override("font_color", Color.WHITE)
+	loading_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	loading_label.add_theme_constant_override("shadow_offset_x", 2)
+	loading_label.add_theme_constant_override("shadow_offset_y", 2)
+	
+	add_child(loading_label)
 
 func _change_to_game_scene_server():
 	"""Spezielle Funktion für Server - ohne Gast-Name Generierung"""
 	print("Server: Wechsle direkt zur Game-Scene...")
 	
-	# kleiner delay
 	await get_tree().create_timer(0.1).timeout
 	
 	var tree = get_tree()
@@ -48,13 +194,7 @@ func _change_to_game_scene_server():
 	tree.call_deferred("change_scene_to_file", "res://scenes/game.tscn")
 
 func _show_loading(text: String):
-	if loading_label and is_instance_valid(loading_label):
-		loading_label.queue_free()
-	
-	loading_label = Label.new()
-	loading_label.text = text
-	loading_label.position = Vector2(50, 50)
-	add_child(loading_label)
+	_show_loading_bottom_left(text)
 
 func _hide_loading():
 	if loading_label and is_instance_valid(loading_label):
@@ -62,9 +202,14 @@ func _hide_loading():
 		loading_label = null
 
 func _on_button_pressed():
-	_show_loading("Logge ein...")
+	if is_loading:
+		_show_loading_bottom_left("Bitte warten, Assets werden noch geladen...")
+		return
 	
-	# HTTP Request für Login
+	_show_loading_bottom_left("Logge ein...")
+	call_deferred("_perform_login_request")
+
+func _perform_login_request():
 	var url = "http://localhost:8000/login"
 	var headers = ["Content-Type: application/json"]
 	var body = {"username": username.text, "password": password.text, "bool": false}
@@ -93,7 +238,10 @@ func _on_request_completed(result: int, response_code: int, headers: PackedStrin
 		_show_error_message("Login fehlgeschlagen! Bitte überprüfe deine Eingaben.")
 
 func _on_guest_pressed():
-	# Gast Name
+	if is_loading:
+		_show_loading_bottom_left("Bitte warten, Assets werden noch geladen...")
+		return
+	
 	var rng = RandomNumberGenerator.new()
 	rng.randomize()
 	Global.username = "Guest_" + str(rng.randi_range(1000, 9999))
@@ -103,6 +251,13 @@ func _on_guest_pressed():
 	_change_to_game_scene()
 
 func _change_to_game_scene():
+	if progress_timer and is_instance_valid(progress_timer):
+		progress_timer.stop()
+		progress_timer.queue_free()
+		progress_timer = null
+	
+	
+	# Fehler Handling
 	if not is_inside_tree():
 		print("FEHLER: Node ist nicht mehr im Szenenbaum!")
 		return
@@ -118,18 +273,28 @@ func _change_to_game_scene():
 		return
 	
 	print("Lade game.tscn...")
-	
 	await get_tree().create_timer(0.1).timeout
-	
 	tree.call_deferred("change_scene_to_file", "res://scenes/game.tscn")
 
 func _show_error_message(message: String):
 	var error_label = Label.new()
 	error_label.text = message
-	error_label.position = Vector2(50, 100)
+	error_label.position = Vector2(20, get_viewport().size.y - 80)
 	error_label.modulate = Color.RED
+	
+	error_label.add_theme_font_size_override("font_size", 16)
+	error_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	error_label.add_theme_constant_override("shadow_offset_x", 2)
+	error_label.add_theme_constant_override("shadow_offset_y", 2)
+	
 	add_child(error_label)
 	
 	await get_tree().create_timer(3.0).timeout
 	if is_instance_valid(error_label):
 		error_label.queue_free()
+
+func _exit_tree():
+	if progress_timer and is_instance_valid(progress_timer):
+		progress_timer.stop()
+		progress_timer.queue_free()
+		progress_timer = null

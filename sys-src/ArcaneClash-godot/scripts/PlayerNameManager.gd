@@ -1,6 +1,5 @@
 extends Node
 
-# Spielernamen und Heaklth
 var player_names = {}
 var player_health = {}
 const MAX_HEALTH = 3
@@ -31,7 +30,6 @@ func remove_player_name(id: int):
 	if player_health.has(id):
 		player_health.erase(id)
 
-# Health Management
 func get_player_health(id: int) -> int:
 	return player_health.get(id, MAX_HEALTH)
 

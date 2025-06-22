@@ -63,7 +63,7 @@ layout_mode = 2
 
 [node name="Password" type="LineEdit" parent="VBoxContainer"]
 layout_mode = 2
-placeholder_text = "Enter your Pasword"
+placeholder_text = "Enter your Password"
 
 [node name="Button" type="Button" parent="VBoxContainer"]
 custom_minimum_size = Vector2(300, 50)

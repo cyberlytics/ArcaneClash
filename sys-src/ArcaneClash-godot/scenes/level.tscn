@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://dnie8et35yfuq"]
+[gd_scene load_steps=16 format=3 uid="uid://dnie8et35yfuq"]
 
 [ext_resource type="Texture2D" uid="uid://3iec110fehhw" path="res://assets/Mossy Tileset/Mossy - TileSet.png" id="1_wslke"]
 [ext_resource type="Texture2D" uid="uid://iaesif8n25ou" path="res://assets/Mossy Tileset/Mossy - MossyHills.png" id="2_gw3fx"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dfsmvo4118l7h" path="res://assets/Mossy Tileset/Mossy - Hanging Plants.png" id="4_c00ee"]
 [ext_resource type="Texture2D" uid="uid://8myqo4rp7f7r" path="res://assets/Mossy Tileset/Mossy - Decorations&Hazards.png" id="5_p7tei"]
 [ext_resource type="Texture2D" uid="uid://hq3tuaw6camn" path="res://assets/Mossy Tileset/Mossy - BackgroundDecoration.png" id="6_c70he"]
+[ext_resource type="Texture2D" uid="uid://dr0e14q26rkgf" path="res://map assets/ChatGPT Image 22. Juni 2025, 18_42_12.png" id="8_b121j"]
 [ext_resource type="PackedScene" uid="uid://4vv25pe88k45" path="res://map assets/one_way_leaf.tscn" id="11_4b7dj"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_y2ir2"]
@@ -139614,12 +139615,13 @@ position = Vector2(-5711, 1291)
 
 [node name="TextureRect" type="TextureRect" parent="TileMap"]
 z_index = -16
-offset_left = -3774.0
-offset_top = -4003.0
-offset_right = 12274.0
-offset_bottom = 2244.0
+offset_left = -4228.0
+offset_top = -6062.0
+offset_right = 11820.0
+offset_bottom = 4636.0
+texture = ExtResource("8_b121j")
 metadata/_edit_use_anchors_ = true
 
 [node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(4338, -1788)
-zoom = Vector2(0.08, 0.08)
+position = Vector2(4290, -1361)
+zoom = Vector2(0.09, 0.09)
