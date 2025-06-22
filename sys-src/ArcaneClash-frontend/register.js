@@ -257,6 +257,10 @@ export async function checkUsernameBackend(username){
             if (data.reason === "length") {
                 showPopup("Username length should be between 3 and 30");
             }
+            else {
+                let message = "Username not available: " + data.reason;
+                showPopup(message);
+            }
             return false;
         }
 
@@ -311,7 +315,7 @@ async function sendRegister(username, password, repeat) {
         if (!res.ok){
             return res.json().then(data =>{
                 showPopup(data.detail);
-                throw new Error(data.detail);
+                return;
             })
         }
         return res.json();

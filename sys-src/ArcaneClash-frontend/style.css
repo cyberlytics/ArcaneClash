@@ -82,7 +82,7 @@
   }
   
   .content {
-    max-width: 40rem;
+    max-width: 75rem;
     margin: 10%;
     z-index: 999;
   }
@@ -99,13 +99,12 @@
   .description {
     font-size: 1.2rem;
     letter-spacing: 0.05em;
-    max-width: 35rem;
     color: white;
     z-index: 999;
     border-collapse:collapse;
     justify-content: center;
     table-layout: fixed;
-    width:50%;
+    width:90%;
     background-color: black;
     
   }

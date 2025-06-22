@@ -310,7 +310,7 @@ def test_refresh_access_token_working_with_refresh_token():
     refresh_token = data["refresh_token"]
     header = {"Authorization": f"Bearer {refresh_token}"}
 
-    res = client.get("/refresh_access_token", headers=header)
+    res = client.post("/refresh_access_token", headers=header)
     assert res.status_code == 200
     assert "access_token" in data
     assert data["token_type"] == "bearer"
@@ -336,7 +336,7 @@ def test_refresh_access_token_not_working_with_access_token():
     access_token = data["access_token"]
     header = {"Authorization": f"Bearer {access_token}"}
 
-    res = client.get("/refresh_access_token", headers=header)
+    res = client.post("/refresh_access_token", headers=header)
     assert res.status_code == 403
 
 def test_me_route_working_with_access_token():

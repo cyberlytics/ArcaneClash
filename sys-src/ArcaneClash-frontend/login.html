@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel&display=swap" rel="stylesheet" />
   <script src="https://kit.fontawesome.com/60549e7d81.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@2.4.0/dist/purify.min.js"></script>
 </head>
 <body>
     <div class="spline-background">
@@ -25,6 +26,7 @@
         data-aos-easing="ease-in-back"
         data-aos-delay="300"
         data-aos-offset="0" data-aos-duration="2000">
+        <div id="server-feedback" class="hidden"></div>
             <form action="">
                 <h2>Login</h2>
                 <div class="input-box">
@@ -33,19 +35,20 @@
                     <label for="username" style="font-family: Arial, sans-serif; color: white;">USERNAME</label>
                 </div>
                 <div class="input-box">
-                  <div class="toggle-password" onclick="changeIcon()">
+                  <button type ="button" class="toggle-password" id = "toggle-button">
                     <i class="fa-solid fa-eye-slash" id="invisible"></i>
                     <i class="fa-solid fa-eye" id="visible"></i>
-                  </div>
-                  <!--<span class="icon"><i class="fa-solid fa-lock"></i></span>-->
+                  </button>
                   <input type="password" id="password" placeholder="PASSWORD" required style="font-family: Arial, sans-serif; color: white;">
                   <label for="password" style="font-family: Arial, sans-serif; color: white;">PASSWORD</label>
                 </div>
                 <div class="remember-forgot">
                     <label><input type="checkbox" id = "check_box">Remember me</label>
+                    <!--
                     <a href="#">Forgot password?</a>
+                    -->
                 </div>
-                <button class="btn" onclick="sendLogin()" type="button">Login</button>
+                <button class="btn" id = "login_button" type="button">Login</button>
 
                 <div class="register-link">
                     <p>Don't have an account?<a href="register.html">Register</a></p>
@@ -66,6 +69,8 @@
     <script>
       AOS.init();
     </script>
-    <script src="login_code.js"></script>
+    
+    <!-- Add script as module so that export for tests doesn't result in syntax error -->
+    <script type="module" src="login_code.js"></script>
 </body>
 </html>

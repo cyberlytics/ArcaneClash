@@ -19,8 +19,9 @@
       <h1 data-aos="fade-down" data-aos-duration="1500" class="logo">Arcane Clash</h1>
       <nav>  
         <a data-aos="fade-down" data-aos-duration="1500" href="download.html">Download</a>
-        <a data-aos="fade-down" data-aos-duration="2000" href="login.html">Login</a>
+        <a data-aos="fade-down" data-aos-duration="2000" href="login.html" id="login-logout">Login</a>
         <a data-aos="fade-down" data-aos-duration="2500" href="register.html">Register</a>
+        <a data-aos="fade-down" data-aos-duration="2500" href="me.html">Account</a>
     </nav>
     </header>
 
@@ -36,25 +37,15 @@
            data-aos-easing="ease-in-back"
            data-aos-delay="300"
            data-aos-offset="0" data-aos-duration="3000"
-           class="description"
-           onload="createTable()">
+           class="description">
+          <th>
+            Rank
+          </th>
           <th>
             Username
           </th>
           <th>
-            Kills
-          </th>
-      </table>
-      </div>
-      <div class="player-stats">
-        <table data-aos="fade-zoom-in"
-           data-aos-easing="ease-in-back"
-           data-aos-delay="300"
-           data-aos-offset="0" data-aos-duration="3000"
-           class="player-table"
-           onload="createTable2()">
-           <th>
-            Username
+            Wins
           </th>
           <th>
             Kills
@@ -63,9 +54,13 @@
             Deaths
           </th>
           <th>
-            Played Matches
+            K/D
           </th>
-        </table>
+          <th>
+            Playtime
+          </th>
+
+      </table>
       </div>
     </main>
   </div>
@@ -85,9 +80,6 @@
 <script>
   AOS.init();
 </script>
-<script src="index.js"></script>
-<script>
-  window.onload = createTable();
-</script>
+<script type="module" src="index.js"></script>
 </body>
 </html>

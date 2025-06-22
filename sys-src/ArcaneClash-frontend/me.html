@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Me</title>
+  <link rel="stylesheet" href="me.css" />
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Spline FULLSCREEN BACKGROUND -->
+  <div class="spline-background">
+    <spline-viewer url="https://prod.spline.design/xfvfGs7AnLoSWpzi/scene.splinecode" background="transparent"></spline-viewer>
+  </div>
+
+  <div class="container">
+    <header>
+        <h1 data-aos="fade-down" data-aos-duration="1000" class="logo">
+          <a href="index.html" style="text-decoration: none; color: inherit;">Arcane Clash</a>
+        </h1> 
+      <nav>  
+        <a data-aos="fade-down" data-aos-duration="1500" href="download.html">Download</a>
+        <a data-aos="fade-down" data-aos-duration="1500" href="login.html" id ="login-link" style ="display:none;">Login</a>
+    </nav>
+    </header>
+
+    <main>
+
+        <div class = "me-user">
+            <h1 data-aos="fade-zoom-in"
+            data-aos-easing="ease-in-back"
+            data-aos-delay="300"
+            data-aos-offset="0" data-aos-duration="2000"
+            id = "username-header" class="logo"></h1>
+            <h2 data-aos="fade-zoom-in"
+            data-aos-easing="ease-in-back"
+            data-aos-delay="300"
+            data-aos-offset="0" data-aos-duration="2750"
+            class ="logo" id = "welcome-text" style="opacity: 0;" class="logo"> Let's take a look at your epic history</h2>
+        </div>
+    
+        <div class = "list" data-aos="fade-zoom-in"
+            data-aos-easing="ease-in-back"
+            data-aos-delay="300"
+            data-aos-offset="0" data-aos-duration="3000">
+            <ul id = "userdata" class ="user-data-list" style ="display:none;">
+                    <li><strong>Total Wins: <span id="wins-value"> </span></li>
+                    <li><strong>Total Kills: <span id="kills-value"> </span></li>
+                    <li><strong>Total Deaths:<span id="deaths-value"> </span></li>
+                    <li><strong>Kill/Death Ratio: <span id="kd-value"> </span></li>
+                    <li><strong>Your Playtime:<span id="playtime-value"> </span></li>
+                    <li><strong>Last Played:<span id="last-played-at-value"> </span></li>
+                    
+            </ul>
+        </div>
+        <div class = "list" data-aos="fade-zoom-in"
+            data-aos-easing="ease-in-back"
+            data-aos-delay="300"
+            data-aos-offset="0" data-aos-duration="3000">
+            <ul id = "account-info" class ="user-data-list" style ="display:none;">
+              <li><strong>Legendary player since: <span id="account-age"> </span></li>     
+            </ul>
+        </div>
+
+        </div>
+    </main>
+  </div>
+  
+  <!-- Spline Viewer JS -->
+  <script>
+    const viewer = document.querySelector('spline-viewer');
+  
+    viewer.addEventListener('openContact', () => {
+      window.location.href = 'contact.html';
+    });
+  </script>
+<script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.82/build/spline-viewer.js"></script>
+
+<script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+<script>
+  AOS.init();
+</script>
+<script type = "module" src="me.js"></script>
+</body>
+</html>
