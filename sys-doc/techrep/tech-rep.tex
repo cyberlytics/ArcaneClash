@@ -1,0 +1,445 @@
+\PassOptionsToPackage{type=CC,modifier=by,version=4.0}{doclicense}
+\documentclass[conference,a4paper,flushend]{cs-techrep}
+\pdfoutput=1 % pdflatex hint for arxiv.org (within first 5 lines)
+
+% Class cs-techrep.cls loads biblatex / biber with predefined options
+\addbibresource{embedded.bib}       % its content is declared below, embedded within this tex-file
+\addbibresource{webdev_commons.bib} % includes REST, React, Angular, Vue, Svelte, Docker, AWS-*, Socket.IO, and many more!
+\addbibresource{cpn_all_all.bib}    % includes all previous CyberLytics@OTH-AW technical reports
+\addbibresource{arcane_clash.bib}
+
+% ======================================================================
+% EDIT THESE:
+
+\cstechrepAuthorListTex{Simon Zeitler, Sebastian Jana, Sophie Jana, Luca Wolter, Joshua Mc Laughlin, Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
+\cstechrepAuthorListBib{Simon Zeitler and Sebastian Jana and Sophie Jana and Luca Wolter and Joshua Mc Laughlin and Christoph P. Neumann}
+
+% Capitalization: https://capitalizemytitle.com/style/Chicago/
+\cstechrepTitleTex{Arcane Clash: A 2D PvP Arena Shooter Built With Godot 4, FastAPI and MongoDB}
+% IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
+\cstechrepTitleBib{{\cstechrepTitleTex}}
+
+\cstechrepDepartment{CyberLytics\-/Lab at the Department of Electrical Engineering, Media, and Computer Science}
+%\cstechrepDepartment{CyberLytics\-/Lab an der Fakultät Elektrotechnik, Medien und Informatik} % DE
+\cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepAddress{Amberg, Germany}
+%\cstechrepAddress{Amberg, Deutschland} % DE
+\cstechrepType{Technical Report}
+%\cstechrepType{Technischer Bericht} % DE
+\cstechrepYear{2025}
+\cstechrepMonth{6}
+\cstechrepNumber{CL-TR-\cstechrepYear{}-42}
+\cstechrepLang{english}  % en-US
+%\cstechrepLang{ngerman} % DE
+
+% Special remark on babel/csquotes terminology in regard with US-vs-UK:
+% en-US  = [english]/[american]/[usenglish] (+ [canadian])
+% en-UK  =           [british] /[ukenglish] (+ [australian]) <OXFORD>
+% For cs-techrep (like ACM), the recommended english variant is en-US!
+
+% DO NOT DELETE THIS:
+\filecontentsForceExpansion|[] % force command expansion inside a filecontents* environment
+\begin{filecontents*}[overwrite]{selfref.bib}
+	@TECHREPORT{selfref,
+		author = {|cstechrepAuthorListBib},
+		title  = {\cstechrepTitleBib},
+		institution = {\cstechrepInstitution, \cstechrepDepartment},
+		type   = {\cstechrepType},
+		number = {\cstechrepNumber},
+		year   = {|cstechrepYear},
+		month  = {|cstechrepMonth},
+		langid  = {|cstechrepLang},
+	}
+\end{filecontents*}
+
+% ======================================================================
+% EDIT THIS:
+
+\begin{filecontents}[overwrite]{embedded.bib}
+	@online{ieee2015howto,
+		author = {Michael Shell},
+		title = {How to Use the {IEEEtran} \LaTeX\ Class},
+		url = {http://mirrors.ctan.org/macros/latex/contrib/IEEEtran/IEEEtran_HOWTO.pdf},
+		year = {2015}
+	}
+	@online{ieee2018formattingrules,
+		author = {{IEEE}},
+		title = {Conference Template and Formatting Specifications},
+		url = {https://www.ieee.org/content/dam/ieee-org/ieee/web/org/conferences/Conference-template-A4.doc},
+		year = {2018}
+	}
+	@online{iaria2014formattingrules,
+		author = {{IARIA}},
+		title = {Formatting Rules},
+		url = {http://www.iaria.org/formatting.doc},
+		year = {2014}
+	}
+	@online{iaria2009editorialrules,
+		_author = {Cosmin Dini},
+		author = {{IARIA}},
+		title = {Editorial Rules},
+		url = {https://www.iaria.org/editorialrules.html},
+		year = {2009}
+	}
+	@online{languagetool,
+		author = {{LanguageTooler GmbH}},
+		title  = {{LanguageTool: AI-based grammar checker}},
+		url    = {https://languagetool.org/overleaf}
+	}
+	@online{overleaf,
+		author = {{Digital Science UK Limited}},
+		title  = {{Overleaf}},
+		url    = {https://www.overleaf.com}
+	}
+\end{filecontents}
+
+\usepackage{fontawesome} % i.a., \faWarning{}
+\usepackage{relsize}     % i.a., \textsmaller{...}
+\usepackage{lipsum}      % for blindtext
+\usepackage{enumitem}
+\usepackage{float}
+% ======================================================================
+
+% cf. https://ctan.org/pkg/acronym
+% Usage:
+% singular, within sentence       = \ac{gui}
+% singular, beginning of sentence = \Ac{gui}
+% plural, within sentence         = \acp{gui}
+% plural, beginning of sentence   = \Acp{gui}
+\begin{acronym}
+	\acro{gui}[GUI]{Graphical User Interface}
+	\acro{ide}[IDE]{Integrated Development Environment}
+\end{acronym}
+
+% https://www.silbentrennung24.de/
+% https://www.hyphenation24.com/
+\hyphenation{block-chain block-chains Ethe-re-um}
+
+\begin{document}
+	\selectlanguage{\cstechrepLang}
+	
+	\maketitle
+	
+	\begin{abstract}
+		In this report, we present the design and implementation of \textit{Arcane Clash}, a 2D PvP arena shooter game with online capabilities. The architecture is split into a frontend which includes a website that is developed using HTML, CSS and JavaScript and a desktop game using the engine Godot 4. FastAPI serves the backend endpoints for users of the website and for players in game. Additionally it handles the connection to a MongoDB hosted on MongoDB Atlas to store user and match data. The desktop game was designed to deliver a performant gameplay experience and make multiplayer fun, accessible and rewarding. \\
+	\end{abstract}
+	
+	% A list of IEEE Computer Society appoved keywords can be obtained at
+	% http://www.computer.org/mc/keywords/keywords.htm
+	\begin{IEEEkeywords}
+		Godot, 2D Game Development, PvP Multiplayer, Cross-Platform, Python, FastAPI, RESTful API, MongoDB, JWT Authentication, HTML, CSS, JavaScript
+	\end{IEEEkeywords}
+	
+	\section{Introduction and Objectives}
+	
+	Game development is one of the most popular topics in computer science. The production of a game is extremely multifaceted, involving a lot of different aspects from
+	software development, graphic and sound design as well as data management. The goal is to develop a game with online capabilities such as PvP along with a dedicated website,
+	containing a global leaderboard, where the best players are being highlighted and additionally giving every user the option to see their game statistics. The game is designed to be easy to pick up and play, so the choice fell on implementing a 2D PvP arena shooter, 
+	where players can compete against each other in a small arena. Each matchup is designed to be quick and intense as to keep the player engaged and to allow for quick and dynamic matches.     
+	
+	\section{Related Work}
+	In the game industry there are a lot of different games to take inspiration from, such as the game \textit{Rounds}, a game developed by Landfall Games and released in 2021 \cite{rounds}. Just as \textit{Arcane Clash}, it is also a 2D 1v1 arena shooter. One of the separating features of \textit{Rounds} is its support system for the losing player, where the game tries to help the player that is falling behind via a power-up system. Another great example is \textit{TowerFall} released in 2013 by Maddy Makes Games \cite{towerfall}. In this title up to 6 players can fight in a dynamic arena with bows and arrows.
+
+	\section{Architectural Goals}
+	The architecture of \textit{Arcane Clash} is designed with the following points in mind:
+	
+	\begin{itemize}
+		\item Security: Use of token-based authentication, input sanitization, and validation mechanisms to ensure data integrity and protect user information.
+		
+		\item Caching: Implementation of both client-side and server-side caching mechanisms to minimize backend load and improve response times to support a greater number of concurrent players.
+		
+		\item Multiplayer: Real-time online multiplayer capabilities for a PvP game.
+		
+		\item Cross-Platform Compatibility: Create a desktop game that can be played on the most common operating systems (Windows, MacOS, Linux).
+		
+		\item Storage of user data: Securely store player accounts and match statistics in a database.
+		
+	\end{itemize}
+	
+	In addition to the functional goals, usability and user experience were also considered as quality requirements with regard to the following key objectives: 
+	
+	\begin{itemize}
+		\item Design: Visually appealing user interface for the game and the website.
+		\item Simplicity: Seamless registration and login with a clear overview of the user's own account information.
+		
+		
+	\end{itemize}
+	
+	\section{Architecture of Arcane Clash}
+	
+	\subsection{Overall System}
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.7\linewidth]{architecture.png}
+		\caption{System design of \textit{Arcane Clash}}
+		\label{fig:architecure}
+	\end{figure}
+	The frontend itself is split up between a website and the actual desktop game. The website is developed using HTML \cite{html}, CSS \cite{css}, and JavaScript \cite{javascript}, and communicates with the backend via RESTful API \cite{restfulapi} for account management and insight into the game statistics.
+	The desktop game is implemented in Godot 4 \cite{godot} which is chosen as a development engine because of it's open source license and powerful cross-platform capabilities.
+	All user data gets stored in a database, which is hosted on MongoDB Atlas \cite{mongodb-atlas}, the official cloud service provided by MongoDB, Inc \cite{mongodb}.
+	The backend is written in Python \cite{python} using FastAPI \cite{fastapi} to serve the endpoints, PyMongo \cite{pymongo} for database connection and Uvicorn \cite{uvicorn} to run the server. Both the website and the desktop game rely on the FastAPI server for database queries. The game server and the desktop game do not communicate with the database directly, but instead use the FastAPI server for login (client) and updating the game statistics (server). Communication between the game client and the game server is used to ensure seamless multiplayer synchronization of the lobby and gameplay.
+	
+	\subsection{Presentation Tier}
+	
+	\subsubsection{Website}
+	
+	The website serves as the platform for registration, login and download of the app. Furthermore it displays the game statistics of the best players as well as information about the user’s account. To implement these requirements, the website is divided into multiple pages. 
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.95\linewidth]{website.png}
+		\caption{Landing page of the website}
+		\label{fig:website}
+	\end{figure}
+	
+	\paragraph{Main}
+	The landing page displays a list with the best players and their game statistics. From there the user can navigate to the other pages.
+	\paragraph{Download}
+	The download page provides a download option of the game for Windows, MacOS and Linux. 
+	\paragraph{Registration}
+	The register page implements the account registration logic. 
+	Before sending the username and the password via a POST request to the backend, various checks are performed by the frontend, so that the server load is reduced. Only if both the username and the password meet the given requirements, the request is forwarded to the backend. After a successful registration the user is redirected to the login page.
+	\paragraph{Login}
+	The user’s inputs, such as their username, password and a flag whether to stay logged in, are sent via a POST request to the backend endpoint. Upon a successful login the website stores the user authentification credentials to the local storage of the browser. As long as the user decides to stay logged in, the user’s cached data is reused to reduce the server load on the backend. Local storage is cleared before every login and after every logout to ensure data security.
+	\paragraph{Account}
+	The account page provides information about the user’s game statistics and the account age. 
+	Only if the user is logged in can the information be displayed. 
+	An estimated approach is chosen, to reduce the number of requests to the backend server and to determine whether the user is logged in. 
+	If there is a non-expired token in the local storage and the cached data is not empty, then the assumption is that the user is logged in and no request to the backend is necessary. Only if new data has to be fetched from the backend, because the cached statistics are outdated, then the website checks if the user still has a valid token and therefore is still logged in.
+	
+	\vspace{1em}
+	The website uses jwtDecode \cite{jwt} to check token expiration, and DOMPurify \cite{dompurify} to sanitize user inputs. Code quality is ensured through the use of the Jest testing framework \cite{jest}. \\
+	
+	\subsubsection{Desktop Game}
+	Upon starting the game the user is greeted by the login screen. There is the option to either log in with an account previously registered on the website or to play as an anonymous guest.
+	After logging in via a successful POST request to the FastAPI server, or choosing guest mode, the player can join a round and begin playing once another player has connected.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.9\linewidth]{game.png} 
+		\caption{Example snippet of a match}
+		\label{fig:game}
+	\end{figure}
+	
+	The goal of the game is to defeat the opponent by shooting fireballs. Each player has three lives, which are displayed as hearts above their character. One life is lost every time the player is hit by a fireball. To avoid getting hit, players can jump and move freely around the arena. Additionally, there is a special movement ability that allows the character to dash in mid-air to evade attacks. If a player falls off the map, they lose a life and respawn at their starting position. Once a player loses all three of their lives, the round is considered lost for them. The next round begins automatically, and the first to win two rounds is declared the overall winner.
+	
+	\vspace{1em}
+	To ensure smooth and responsive gameplay, several core features of the Godot 4 engine are used:
+	
+	\begin{itemize}
+		\item Built-in physics engine for movement, jumping, dashing, collisions, and gravity.
+		\item Sprite animation support with AnimationPlayer and AnimationTree.
+		\item High-level multiplayer API with Remote Procedure Calls (RPCs) for synchronization.
+	\end{itemize}
+	
+	\vspace{1em}
+	On top of the provided features, several custom components are implemented:
+	
+	\begin{itemize}
+		\item \textit{Player.gd}: Handles user input, animation transitions, dash mechanics, shooting fireballs, and synchronizes movement via \texttt{rpc} and \texttt{rpc\_unreliable}.
+		\item \textit{Fireball.gd}: Custom projectile logic, movement with direction vectors, collision detection, and hit registration.
+		\item \textit{GameManager.gd}: Controls game state, round transitions, player spawning, and health tracking.
+		\item \textit{Global.gd}: Singleton for managing login status, username, and access tokens.
+		\item \textit{PlayerNameManager.gd}: Displays floating name labels above players using dynamic positioning.
+		\item \textit{Login.gd}: Implements the login screen, guest logic, and HTTP requests to the FastAPI backend.
+		\item \textit{NetworkManager.gd}: Manages connection to the Godot game server, player ID assignment, and signal routing.
+	\end{itemize}
+	
+	
+	\subsection{Application Tier}
+	
+	\subsubsection{FastAPI Server}
+	To handle user actions, the FastAPI Server provides multiple endpoints, that can be put into five categories. \\
+	
+	% --- Account ---
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{|l|l|}
+			\hline
+			\textbf{Endpoint} & \textbf{Description} \\
+			\hline
+			\texttt{POST /register} & Create User Account \\
+			\hline
+			\texttt{POST /login} & Log In User with Credentials \\
+			\hline
+			\texttt{GET /valid\_username} & Check if Username is Valid \\
+			\hline
+		\end{tabular}
+		\vspace{5pt}
+		\caption{Account Management}
+		\label{tab:account}
+	\end{table}
+	These routes handle user creation and login for \textit{Arcane Clash}. They enforce rules to:
+	\begin{enumerate}[label=\Roman*)]
+		\item Ensure the password meets safety requirements, including a minimum length and the inclusion of at least one special character, one uppercase letter and one number.
+		\item Ensure that no duplicate or restricted username can be chosen by a player.
+		\item Sanitize user input before querying or creating a user in the database to prevent harmful injections.
+	\end{enumerate}
+	
+	\indent If all of these rules are met, the user is created in the database. Upon login, the server returns either only an access token or, if the user selected the \textit{Remember me} option, also a refresh token. To apply proper safety measures the password is not stored in plain text but securely hashed using bcrypt \cite{bcrypt}.
+	The token(s) are returned in a JSON \cite{json} response rather than being set in a HTTPS cookie, allowing both the website and the desktop game to use the same login route without having to implement separate routes for the different applications.
+	\vspace{1em}
+	
+	% --- Authentication ---
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{|l|l|}
+			\hline
+			\textbf{Endpoint} & \textbf{Description} \\
+			\hline
+			\texttt{GET /me} & Validate Access Token \\
+			\texttt{POST /refresh\_access\_token} & Create New Access Token \\
+			\hline
+		\end{tabular}
+		\vspace{5pt}
+		\caption{Authentication}
+		\label{tab:authentication}
+	\end{table}
+	
+	For user authentication, the server issues, as already seen with the \textit{/login} route, two types of JSON Web Tokens (JWTs). An access token with a lifespan of a few minutes, and a refresh token that lasts for several days or weeks. The \textit{/me} route validates both the token’s expiration date and its signature, and if valid, returns the username embedded in the token’s payload. Using the refresh token, the application can request a new access token, which will be issued as long as the refresh token itself has not yet expired and has a valid signature \cite{token}.
+	\vspace{1em}
+	
+	% --- Protected User Routes ---
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{|l|l|}
+			\hline
+			\textbf{Endpoint} & \textbf{Description} \\
+			\hline
+			\texttt{GET /account\_age} & Get Account Age in Days \\
+			\texttt{GET /user\_stats} & Retrieve User Game Stats \\
+			\texttt{POST /update\_stats} & Update User Stats \\
+			\hline
+		\end{tabular}
+		\vspace{5pt}
+		\caption{Protected User Routes}
+		\label{tab:user-routes}
+	\end{table}
+	
+	To establish data privacy for each player, the routes that fetch a player's game statistics are protected and need to be verified with a token given as an authorization header. Only an access token works for these routes, as there is a type field embedded into the JWT, that ensures the refresh token can only be used to request a new access token and not for any verification of the user routes. The \textit{/update\_stats} route is even further protected by capping the maximum kills and deaths a player can report after a game and also checking if there is sufficient delay between each request and if not denying the update request.
+	\vspace{1em}
+	
+	% --- Leaderboard 
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{|l|l|}
+			\hline
+			\textbf{Endpoint} & \textbf{Description} \\
+			\hline
+			\texttt{GET /best\_players} & Return Best Players \\
+			\hline
+		\end{tabular}
+		\vspace{5pt}
+		\caption{Ranking}
+		\label{tab:ranking}
+	\end{table}
+	
+	This route returns a sorted JSON of the N best players and some of their statistics (based on the configured amount). Given that this is a very costly calculation for a large user base, both for the database that has to query all users and also especially for the server that has to sort and validate them, the result is being cached in memory. When the route gets called, the server first checks whether there is a recent enough list saved, which can be directly returned, and only then goes on to query and calculate it.
+	\vspace{1em}
+	
+	% --- Debug ---
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{|l|l|}
+			\hline
+			\textbf{Endpoint} & \textbf{Description} \\
+			\hline
+			\texttt{GET /ping} & Test Database Connection \\
+			\hline
+		\end{tabular}
+		\vspace{5pt}
+		\caption{Debug}
+		\label{tab:debug}
+	\end{table}
+	
+	This endpoint is for debug and testing purposes to see if the database can be reached and if the route itself is reachable, meaning both services are up and running.
+	\vspace{1em}
+	
+	Testing is a key focus during development, given the fact that the FastAPI server plays a crucial role in both the desktop \textit{Arcane Clash} app being playable as in the website displaying statistics and allowing users to register. To ensure edge cases and invalid requests are handled properly unit tests currently cover around 90\% of the functionality (as of 2025-06-20) by using mongomock \cite{mongomock}, pytest \cite{pytest} and FastAPI's Testclient. \\
+	
+	
+	\subsubsection{Game Server}
+	
+	The backend logic and synchronization are managed by a dedicated Godot 4 server using Godot’s multiplayer API, which internally relies on the ENet protocol \cite{enet}. The server operates as the authoritative source, ensuring fair gameplay and consistent states across all clients. Its responsibilities are clearly delineated from client-side logic:
+	
+	\begin{itemize}
+		\item \textit{Authoritative Game State (Single Source of Truth)}: The server validates player actions, including movement, attacks, and ability usage, ensuring a fair environment.
+		
+		\item \textit{Player and Object Instantiation}: The server manages all game entities, instantiating characters, projectiles, and environmental effects, and communicating updates to the clients.
+		
+		\item \textit{Real-time Synchronization}: The server ensures accurate synchronization by broadcasting validated player positions and game events to all connected clients. This is primarily achieved using \texttt{rpc()} and \texttt{rpc\_unreliable()} calls, which abstract away low-level networking and use ENet internally to ensure reliable or fast, latency-tolerant data transfer.
+		
+		\item \textit{Session and Player Name Management}: The server ensures unique player identification, session stability and robust management of player connections and disconnections.
+		
+		\item \textit{Integration with External Services}: The Godot server communicates with FastAPI to handle user authentication and persist match results by updating player data stored in a MongoDB database.
+	\end{itemize}
+	
+	To achieve this, there were multiple custom systems implemented and scripts within the headless server project. These include a dedicated \texttt{GameManager.gd} for orchestrating the match flow, handling round transitions, and instantiating players. A custom \texttt{NetworkManager.gd} manages the assignment of unique player IDs and the routing of incoming network messages. Fireballs are instantiated and processed server-side using \texttt{fireball.gd}, ensuring that collisions and damage registration are handled authoritatively to prevent cheating. The server also validates dash and jump cooldowns and ensures that all game mechanics comply with the round rules.
+	
+	After each match, the server securely updates the player statistics by using the access token provided by the client. This token is included in a POST request sent to the FastAPI backend, which then updates the player’s entry in the MongoDB database. This design ensures that no client can falsify their statistics, as all updates are mediated and validated server-side.
+	
+	The headless game server was built by exporting the project from the Godot editor using the dedicated server preset. Godot 4 provides an export template for headless Linux builds, which allows the server to be run without a graphical interface. The exported binary is then deployed and started via command line with the appropriate main scene and configuration, allowing for lightweight deployment and automation in cloud environments or local testing setups.
+	
+	
+	\subsection{Data Tier}
+	
+	All players of \textit{Arcane Clash} that create an account are being saved to a MongoDB database. An entry in the collection \textit{users} looks like this:
+	
+	\begin{samepage}
+		\begin{verbatim}
+			{
+				"_id": ObjectId('684d45b6g39dfb0fe982262b'),
+				"username": "PlayerOne"
+				"password": "$2b$12$AIIegR0e7UXybxVkR4j.ewCFj9asrIcl5lKQDm2",
+				"created_at: "2025-06-15 16:32:53",
+				"game_stats": 
+				{	
+					"wins" : 17,
+					"kills": 43,
+					"deaths": 26,
+					"playtime_mins": 57,
+					"last_played_at": "2025-06-19 20:16:31"
+				}
+			}
+		\end{verbatim}
+	\end{samepage}
+	
+	FastAPI assures that the username is unique to make sure that queries are easy to manage. Additionally, an index is placed on the username field in the MongoDB collection to ensure uniqueness and improve query performance.
+	
+	\section{Discussion}
+	\subsection{Use of a Framework vs. Native HTML/CSS/JavaScript:} \
+	One of the key takeaways from the development process is the question of whether using a modern web framework would have been more efficient than building the application with native HTML, CSS, and JavaScript. While native technologies offer full control and minimal overhead, they also require more manual work and can lead to slower development cycles, especially when implementing more complex functionality. In retrospect, leveraging a well-established framework such as React \cite{react} or Vue \cite{vue} could have streamlined the development process, provided better modularity, and improved maintainability but due to the other new aspects such as Godot and familiarity with the native languages, were these tools not used.
+	\subsection{Basic Web Application vs. Game Engine (Godot):} \
+	In this project, we chose to use the Godot game engine. While it provided powerful tools for interactivity and graphical representation, it turned out to be significantly more time-consuming than expected. Due to the new challenges presented by Godot, development on a web based application could have been a bit more efficient.
+	\subsection{MEAN/MERN Stack for Easier Development:} \
+	The potential use of a full-stack JavaScript framework (such as MEAN \cite{mean} or MERN \cite{mern}) was also considered. These stacks offer a more integrated development experience, with consistent use of JavaScript across frontend and backend, and come with a wide range of community tools and support. Utilizing such a stack might have simplified data handling, improved scalability, and accelerated development. However, it also requires familiarity with multiple components (e.g. MongoDB, Express \cite{express}, Angular \cite{angular}, React, Node.js \cite{node}), which could present an initial barrier for smaller teams or rapid prototyping.
+	
+	\section{Conclusion and Future Work}
+	Arcane Clash in its current state is a solid blueprint and playable demo of the game that was envisioned. Still there are quite a few aspects that could be improved upon in the future.
+	\subsection{Additional Characters and Colors:} 
+	To enhance visual clarity, each unique player should be assigned an individual model or shader.
+	\subsection{Sounds and Music:} 
+	The addition of sound effects and background music could add to the overall feeling and impact the player's actions have in the game.
+	\subsection{Different Gamemodes:} 
+	There are different game modes that could be implemented, such as a free-for-all battle between multiple players to add variety to the fighting. 
+	\subsection{Animation and Graphical Improvements:} 
+	Visual upgrades could act similarly to the addition of sound effects, adding more immersion to the game and making it more engaging. 
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.9\linewidth]{upgraded_map.png}
+		\caption{Example of an upgraded map design \cite{updatedmap}}
+		\label{fig:upgraded-map}
+	\end{figure}
+	\subsection{Additional Information on the Website and Database:} 
+	There could be more information on the website that should be added, such as a log of previous matches and subsequently a more detailed webpage for a player to view their in game statistics.
+	In addition there should also be the capability, to allow a user to change their password or recover their account using an email.
+	With that being said, the project was an overall success with most goals being achieved.
+
+	
+	
+	% ======== References =========
+	\sloppy
+	\printbibliography[notcategory=selfref]
+	
+\end{document}
