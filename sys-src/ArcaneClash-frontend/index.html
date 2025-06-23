@@ -19,9 +19,9 @@
       <h1 data-aos="fade-down" data-aos-duration="1500" class="logo">Arcane Clash</h1>
       <nav>  
         <a data-aos="fade-down" data-aos-duration="1500" href="download.html">Download</a>
-        <a data-aos="fade-down" data-aos-duration="2000" href="#">Search</a>
-        <a data-aos="fade-down" data-aos-duration="2500" href="login.html">Login</a>
-        <a data-aos="fade-down" data-aos-duration="3000" href="#">Account</a>
+        <a data-aos="fade-down" data-aos-duration="2000" href="login.html" id="login-logout">Login</a>
+        <a data-aos="fade-down" data-aos-duration="2500" href="register.html">Register</a>
+        <a data-aos="fade-down" data-aos-duration="2500" href="me.html">Account</a>
     </nav>
     </header>
 
@@ -30,28 +30,39 @@
         <h1 data-aos="fade-zoom-in"
             data-aos-easing="ease-in-back"
             data-aos-delay="300"
-            data-aos-offset="0" data-aos-duration="2000">
+            data-aos-offset="0" data-aos-duration="2500">
             THE BEST<br>PLAYERS
         </h1>
-        <p data-aos="fade-zoom-in"
+        <table data-aos="fade-zoom-in"
            data-aos-easing="ease-in-back"
            data-aos-delay="300"
-           data-aos-offset="0" data-aos-duration="2500"
+           data-aos-offset="0" data-aos-duration="3000"
            class="description">
-           Dies ist eine Tabelle mit den besten Arcane Clash Spielern. Welche durch eine JSON Datei geladen wird.
-        </p>
+          <th>
+            Rank
+          </th>
+          <th>
+            Username
+          </th>
+          <th>
+            Wins
+          </th>
+          <th>
+            Kills
+          </th>
+          <th>
+            Deaths
+          </th>
+          <th>
+            K/D
+          </th>
+          <th>
+            Playtime
+          </th>
+
+      </table>
       </div>
     </main>
-
-    <!-- Optional: 3D Roboter 
-    <spline-viewer data-aos="fade-zoom-in"
-        data-aos-easing="ease-in-back"
-        data-aos-delay="300"
-        data-aos-offset="0" data-aos-duration="3000"
-        class="robot-3d"
-        url="https://prod.spline.design/xEfM-BAad-dEBjze/scene.splinecode">
-    </spline-viewer>
-    -->
   </div>
   
 
@@ -69,5 +80,6 @@
 <script>
   AOS.init();
 </script>
+<script type="module" src="index.js"></script>
 </body>
 </html>

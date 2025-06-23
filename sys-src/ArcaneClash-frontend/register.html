@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel&display=swap" rel="stylesheet" />
   <script src="https://kit.fontawesome.com/60549e7d81.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@2.4.0/dist/purify.min.js"></script>
 </head>
 <body>
     <div class="spline-background">
@@ -23,46 +24,40 @@
     </div>
 
     <section>
-        <div class ="register-box" data-aos="fade-zoom-in"
-        data-aos-easing="ease-in-back"
-        data-aos-delay="300"
-        data-aos-offset="0" data-aos-duration="1200">
+        <div class="register-box" data-aos="fade-zoom-in"
+             data-aos-easing="ease-in-back"
+             data-aos-delay="300"
+             data-aos-offset="0"
+             data-aos-duration="1200">
+            <div id="server-feedback" class="hidden"></div>
             <form action="">
                 <h2>Register</h2>
                 <div class="input-box">
-                    <span class ="icon"><i class="fa-solid fa-user"></i></span>
-                    <input type="text" placeholder="username" required>
-                    <label for="username">username</label>
+                    <span class="icon"><i id ="username-icon" class="fa-solid fa-user"></i></span>
+                    <input type="text" placeholder="USERNAME" id="username" required maxlength="30" style="font-family: Arial, sans-serif; color: white;">
+                    <label for="username" style = "font-family: Arial, sans-serif; color: white;">USERNAME </label>
                 </div>
                 <div class="input-box">
-                    <span class ="icon"><i class="fa-solid fa-lock"></i></span>
-                    <input type="password" placeholder="password" required>
-                    <label for="username">password</label>
+                    <span class="icon"><i id="lock-icon" class="fa-solid fa-lock"></i></span>
+                    <input type="password" placeholder="PASSWORD" id="password" required maxlength="30" style="font-family: Arial, sans-serif; color: white;">
+                    <label for="password" style="font-family: Arial, sans-serif; color: white;">PASSWORD</label>
                 </div>
                 <div class="input-box">
-                    <span class ="icon"><i class="fa-solid fa-unlock-keyhole"></i></span>
-                    <input type="password" placeholder="repeat password" required>
-                    <label for="username">repeat password</label>
+                    <span class="icon"><i id="lock-icon-repeated" class="fa-solid fa-lock"></i></span>
+                    <input type="password" placeholder="REPEAT PASSWORD" id="repeated-password" required maxlength="30" style="font-family: Arial, sans-serif; color: white;">
+                    <label for="repeated-password" style="font-family: Arial, sans-serif; color: white;">REPEAT PASSWORD</label>
                 </div>
-                <button class="btn" type="submit">REGISTER</button>
+                <div id="password-rules" class="hidden"></div>
+
+                <button class="btn" id ="register-button" type="button">REGISTER</button>
 
                 <div class="login-link">
-                    <p>Have already an account?<a href="login.html">Login</a></p>
+                    <p>Already have an account? <a href="login.html">Login</a></p>
                 </div>
             </form>
         </div>
     </section>
-    <!--
-    <spline-viewer data-aos="fade-zoom-in"
-        data-aos-easing="ease-in-back"
-        data-aos-delay="300"
-        data-aos-offset="0" data-aos-duration="3000" class="spline-left" url="https://prod.spline.design/virDZ1G2e4D3JPp9/scene.splinecode"></spline-viewer>
 
-    <spline-viewer data-aos="fade-zoom-in"
-        data-aos-easing="ease-in-back"
-        data-aos-delay="300"
-        data-aos-offset="0" data-aos-duration="3000" class="spline-right" url="https://prod.spline.design/virDZ1G2e4D3JPp9/scene.splinecode"></spline-viewer>
-    -->
     <script>
         const viewer = document.querySelector('spline-viewer');
         viewer.addEventListener('openContact', () => {
@@ -73,11 +68,7 @@
     <script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.90/build/spline-viewer.js"></script>
     <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
     <script>AOS.init();</script>
-
-    <!--
-        <script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.90/build/spline-viewer.js"></script>
-    <spline-viewer url="https://prod.spline.design/virDZ1G2e4D3JPp9/scene.splinecode"></spline-viewer>
-    -->
-    <script src="register.js"></script>
+    <!-- Add script as module so that export for tests doesn't result in syntax error -->
+    <script type="module" src="register.js"></script>
 </body>
 </html>
