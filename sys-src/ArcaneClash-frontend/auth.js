@@ -1,5 +1,5 @@
 import { jwtDecode } from 'https://esm.run/jwt-decode';
-const backendURL = 'http://127.0.0.1:8000';
+const backendURL = 'http://45.81.233.26:8000';
 
 // This function ensures that the user has or requests a valid access token 
 export async function checkIfUserHasValidToken() {

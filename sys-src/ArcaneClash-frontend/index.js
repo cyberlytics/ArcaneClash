@@ -1,5 +1,5 @@
 import { isUserLoggedIn, clearUserLocalStorage } from "./auth.js";
-const backendURL = 'http://127.0.0.1:8000';
+const backendURL = 'http://45.81.233.26:8000';
 const bestPlayersCacheUpdateInterval = 10 * 60 * 1000; // 10 Minutes
 
 function setLoginOrLogoutNavBar() {

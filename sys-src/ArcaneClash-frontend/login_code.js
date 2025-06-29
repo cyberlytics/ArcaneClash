@@ -2,7 +2,7 @@ import { clearUserLocalStorage } from "./auth.js";
 
 const loginButton = document.getElementById("login_button");
 const toggleButton = document.getElementById("toggle-button");
-const backendURL = 'http://127.0.0.1:8000';
+const backendURL = 'http://45.81.233.26:8000';
 
 if (loginButton){
   loginButton.addEventListener('click', async () =>{

@@ -108,6 +108,11 @@ func take_damage():
 			rpc("remote_take_damage_sync", remaining_health)
 		
 		if remaining_health <= 0:
+			# STATS TRACKING: Player died
+			if is_multiplayer_authority():
+				StatsTracker.player_died()
+				print("StatsTracker: Player", player_id, "died - death recorded")
+			
 			_award_kill_point()
 			die_and_respawn()
 		else:
@@ -119,10 +124,26 @@ func _award_kill_point():
 	
 	print("Player", player_id, "wurde getötet - Player", other_player_id, "bekommt Punkt")
 	
+	# STATS TRACKING: Award kill to the player who made the kill
+	# Da wir nicht wissen welcher Player der Killer ist, tracken wir den Kill
+	# für den Spieler der das damage verursacht hat (der mit Authority)
+	if is_multiplayer_authority():
+		# Dieser Player ist gestorben, also bekommt der andere einen Kill
+		# Aber nur der Killer soll den Kill bekommen, nicht das Opfer
+		# Daher tracken wir hier nur wenn es sich um eine direkte Konfrontation handelt
+		print("Kill point awarded to Player", other_player_id)
+	
 	if multiplayer.is_server():
 		var game_scene = get_tree().get_current_scene()
 		if game_scene.has_method("player_killed"):
 			game_scene.player_killed(player_id, other_player_id)
+
+# Neue Funktion um Kills zu tracken - wird von außen aufgerufen
+func award_kill_to_player():
+	"""Rufe diese Funktion auf wenn dieser Spieler einen Kill bekommt"""
+	if is_multiplayer_authority():
+		StatsTracker.player_killed_enemy()
+		print("StatsTracker: Player", player_id, "got a kill - kill recorded")
 
 func show_damage_effect():
 	sprite.modulate = Color.RED
@@ -175,6 +196,11 @@ func _handle_death_zone_fall():
 	print("Death Zone erreicht! Teleportiere Player", player_id, "zurück zum Spawn")
 	
 	_teleport_to_spawn()
+	
+	# STATS TRACKING: Death Zone fall also counts as death
+	if is_multiplayer_authority():
+		StatsTracker.player_died()
+		print("StatsTracker: Player", player_id, "died in death zone - death recorded")
 	
 	take_damage()
 	
@@ -299,6 +325,10 @@ func remote_take_damage_sync(new_health: int):
 		update_health_display()
 		
 		if new_health <= 0:
+			# STATS TRACKING: Remote player died
+			StatsTracker.player_died()
+			print("StatsTracker: Remote Player", player_id, "died - death recorded")
+			
 			_award_kill_point()
 			die_and_respawn()
 		else:

@@ -6,7 +6,7 @@ const lockIconRepeated = document.getElementById('lock-icon-repeated');
 const usernameIcon = document.getElementById('username-icon');
 const buttonRegister = document.getElementById('register-button');
 
-const backendURL = 'http://127.0.0.1:8000';
+const backendURL = 'http://45.81.233.26:8000';
 
 if (inputUsername){
     // if user clicks outside the username input

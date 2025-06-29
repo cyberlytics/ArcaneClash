@@ -86,5 +86,5 @@ script = ExtResource("3_8amdc")
 [node name="LoginRequest" type="HTTPRequest" parent="."]
 
 [connection signal="pressed" from="VBoxContainer/Button" to="." method="_on_button_pressed"]
-[connection signal="pressed" from="VBoxContainer/Guest" to="." method="_on_guest_pressed"]
 [connection signal="pressed" from="VBoxContainer/Guest" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/Guest" to="." method="_on_guest_pressed"]

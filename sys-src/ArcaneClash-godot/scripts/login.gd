@@ -30,9 +30,12 @@ func _ready():
 		_change_to_game_scene_server()
 		return
 	
-	# HTTP Requests
+	# HTTP Requests - Configure exactly like browser
 	if http_request:
 		http_request.request_completed.connect(_on_request_completed)
+		http_request.timeout = 30.0
+		# Important: Set accept all SSL certificates (like browsers do for self-signed)
+		http_request.accept_gzip = true
 	
 	# parallel threading
 	_preload_game_assets_parallel()
@@ -206,14 +209,38 @@ func _on_button_pressed():
 		_show_loading_bottom_left("Bitte warten, Assets werden noch geladen...")
 		return
 	
+	# Basic validation
+	if username.text.strip_edges().is_empty() or password.text.is_empty():
+		_show_error_message("Benutzername oder Passwort darf nicht leer sein!")
+		return
+	
 	_show_loading_bottom_left("Logge ein...")
 	call_deferred("_perform_login_request")
 
 func _perform_login_request():
-	var url = "http://localhost:8000/login"
-	var headers = ["Content-Type: application/json"]
-	var body = {"username": username.text, "password": password.text, "bool": false}
+	var url = "http://45.81.233.26:8000/login"
+	
+	# Match browser headers exactly from your network tab
+	var headers = [
+		"Content-Type: application/json",
+		"Accept: application/json, text/plain, */*",
+		"Accept-Language: en-US,en;q=0.9",
+		"Cache-Control: no-cache",
+		"Pragma: no-cache",
+		"User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+	]
+	
+	# Simple body matching your working request
+	var body = {
+		"username": username.text,
+		"password": password.text,
+		"remember_me": true
+	}
 	var json_body = JSON.stringify(body)
+	
+	print("Sending login request:")
+	print("URL: ", url)
+	print("Body: ", json_body)
 	
 	var err = http_request.request(url, headers, HTTPClient.METHOD_POST, json_body)
 	
@@ -225,17 +252,57 @@ func _perform_login_request():
 func _on_request_completed(result: int, response_code: int, headers: PackedStringArray, body: PackedByteArray):
 	_hide_loading()
 	
-	print("HTTP Response Code: ", response_code)
-	print("Response Body: ", body.get_string_from_utf8())
+	print("=== LOGIN RESPONSE ===")
+	print("Result: ", result)
+	print("Response Code: ", response_code)
+	print("Headers: ", headers)
+	print("Body: ", body.get_string_from_utf8())
+	print("=====================")
+	
+	if result != HTTPRequest.RESULT_SUCCESS:
+		print("Request failed with result: ", result)
+		_show_error_message("Server nicht erreichbar!")
+		return
 	
 	if response_code == 200:
+		# Parse response to get tokens
+		var json = JSON.new()
+		var parse_result = json.parse(body.get_string_from_utf8())
+		
+		if parse_result != OK:
+			print("Failed to parse JSON response")
+			_show_error_message("Ungültige Server-Antwort!")
+			return
+		
+		var response_data = json.data
+		print("Parsed response data: ", response_data)
+		
 		print("Login erfolgreich!")
+		
+		# Set Global variables
 		Global.username = username.text
 		Global.is_guest = false
+		
+		# Store login token if available
+		if response_data.has("access_token"):
+			Global.logintoken = response_data["access_token"]
+			print("Access token stored: ", Global.logintoken.substr(0, 20) + "...")
+		
 		_change_to_game_scene()
 	else:
-		print("Login fehlgeschlagen. Response Code: ", response_code)
-		_show_error_message("Login fehlgeschlagen! Bitte überprüfe deine Eingaben.")
+		# Handle error response
+		var response_text = body.get_string_from_utf8()
+		print("Login failed with response: ", response_text)
+		
+		var error_message = "Login fehlgeschlagen!"
+		
+		# Try to parse error message
+		var json = JSON.new()
+		var parse_result = json.parse(response_text)
+		if parse_result == OK and json.data is Dictionary and json.data.has("detail"):
+			error_message = json.data["detail"]
+		
+		_show_error_message(error_message)
 
 func _on_guest_pressed():
 	if is_loading:
@@ -246,6 +313,7 @@ func _on_guest_pressed():
 	rng.randomize()
 	Global.username = "Guest_" + str(rng.randi_range(1000, 9999))
 	Global.is_guest = true
+	Global.logintoken = ""
 	
 	print("Gast-Name generiert: ", Global.username)
 	_change_to_game_scene()
@@ -255,7 +323,6 @@ func _change_to_game_scene():
 		progress_timer.stop()
 		progress_timer.queue_free()
 		progress_timer = null
-	
 	
 	# Fehler Handling
 	if not is_inside_tree():

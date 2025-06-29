@@ -19,7 +19,7 @@ db = client.get_database("arcaneclash")
 TOKEN_KEY = os.getenv("TOKEN_KEY")
 ALGORITHM = "HS256"
 
-ACCESS_TOKEN_DURATION = 5 * 60 # 5 Mins
+ACCESS_TOKEN_DURATION = 20 * 60 # 20 Mins
 REFRESH_TOKEN_DURATION = 14 * 24 * 60 * 60 # 14 Days
 
 # Don't query and calculate best players again for every request --> in memory cache
@@ -42,11 +42,7 @@ app = FastAPI()
 # Dev Frontend Local Hosts
 # TODO Add Production Ip/Url to these allowed origins
 origins = [
-    "http://localhost:3000",
-    "http://localhost:5500",
-    "http://127.0.0.1:3000",
-    "http://127.0.0.1:5500"
-]
+    "http://45.81.233.26:8080"]
 
 # Enable CORS Access through the browser for our frontend
 app.add_middleware(
